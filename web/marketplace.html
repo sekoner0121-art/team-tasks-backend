@@ -119,6 +119,34 @@ footer{border-top:1px solid var(--border);padding:26px 0;color:var(--muted);font
 button.danger{background:#da3633}button.danger:hover{background:#f85149}
 .emergency{display:none;margin-top:14px;background:rgba(248,81,73,.12);border:1px solid var(--red);border-radius:12px;padding:14px}
 .emergency.show{display:block}.emergency b{color:#ff7b72}
+
+/* Modo fácil para adultos mayores */
+.senior-cta{width:100%;margin:22px 0 4px;padding:20px;font-size:clamp(20px,3vw,28px);border-radius:18px;background:#ffd60a;color:#000;border:3px solid #fff}
+.senior-cta:hover{background:#ffe45c}
+#senior-panel{display:none}
+body.senior{--bg:#000;--panel:#111;--border:#f5f5f5;--text:#fff;--muted:#f0f0f0;--blue:#7dd3fc;--green:#4ade80;--orange:#fbbf24;font-size:21px;line-height:1.65}
+body.senior #senior-panel{display:block}
+body.senior header{background:#000}
+body.senior button,body.senior .cat{min-height:68px;font-size:22px;border-radius:16px;padding:18px 22px}
+body.senior input,body.senior select,body.senior textarea{font-size:22px;padding:18px;border:3px solid #fff;border-radius:14px;background:#000;color:#fff}
+body.senior label{font-size:20px;color:#fff;font-weight:700}
+body.senior h1{font-size:clamp(40px,7vw,64px)}body.senior h2{font-size:38px}body.senior h3{font-size:28px}
+body.senior .hero p,body.senior .cat p,body.senior .meta,body.senior .job .desc{font-size:20px;color:#f0f0f0}
+body.senior .card,body.senior .cat,body.senior .job{border-width:3px}
+body.senior :focus-visible{outline:5px solid #ffd60a;outline-offset:3px}
+.senior-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:18px 0}
+.senior-step{background:#111;border:3px solid #fff;border-radius:18px;padding:20px;font-size:22px}
+.senior-step b{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#ffd60a;color:#000;font-size:28px;margin-bottom:10px}
+.senior-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.senior-opt{background:#111;color:#fff;border:3px solid #fff;border-radius:20px;padding:24px;text-align:left;min-height:150px}
+.senior-opt:hover,.senior-opt.selected{background:#ffd60a;color:#000}
+.senior-opt .ic{font-size:46px;display:block}.senior-opt strong{font-size:27px;display:block;margin:8px 0}.senior-opt span{font-size:20px}
+.senior-pay{background:#052e16;border:3px solid #4ade80;border-radius:18px;padding:20px;font-size:23px;margin:20px 0}
+.senior-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:16px}
+button.senior-call{background:#fff;color:#000;border:3px solid #ffd60a}
+.senior-note{font-size:20px;color:#f0f0f0}
+@media(max-width:640px){body.senior{font-size:20px}.senior-grid{grid-template-columns:1fr}.senior-opt{min-height:130px}}
+
 </style>
 </head>
 <body>
@@ -136,6 +164,56 @@ button.danger{background:#da3633}button.danger:hover{background:#f85149}
     <p>Como pedir un viaje, pero de tareas: publicas lo que necesitas, un trabajador lo acepta, ves el avance en vivo y el pago se libera solo cuando la tarea queda hecha.</p>
     <div class="fee">Comisión de plataforma: 10% · el trabajador recibe el 90%</div>
   </div>
+
+
+  <button class="senior-cta" id="btn-senior" aria-pressed="false">👵👴 Modo fácil para adultos mayores<br><small>Letra grande · botones grandes · pasos simples</small></button>
+
+  <section id="senior-panel" aria-label="Modo fácil para adultos mayores">
+    <h2>¿Qué necesita hoy?</h2>
+    <p class="senior-note">Toque una opción grande. No necesita saber de tecnología: nosotros le ayudamos paso a paso.</p>
+    <div class="senior-steps" aria-label="Pasos simples">
+      <div class="senior-step"><b>1</b>Elija qué necesita.</div>
+      <div class="senior-step"><b>2</b>Cuéntenos con sus palabras o por voz.</div>
+      <div class="senior-step"><b>3</b>Confirme. Paga en efectivo al recibir.</div>
+    </div>
+    <div class="senior-grid">
+      <button class="senior-opt" data-senior="mandado"><span class="ic">🛒</span><strong>Pedir un mandado</strong><span>Del mercado o la tienda, hasta su casa.</span></button>
+      <button class="senior-opt" data-senior="despensa"><span class="ic">🏪</span><strong>Despensa</strong><span>Compras grandes, también en Sam's.</span></button>
+      <button class="senior-opt" data-senior="medicina"><span class="ic">💊</span><strong>Medicina / farmacia</strong><span>Recoger su medicina con foto del ticket.</span></button>
+      <button class="senior-opt" data-senior="cita"><span class="ic">🏥</span><strong>Acompañamiento a cita</strong><span>Al doctor, clínica, banco o trámite.</span></button>
+      <button class="senior-opt" data-senior="traslado"><span class="ic">🚕</span><strong>Traslado</strong><span>Carro o moto, con seguimiento en vivo.</span></button>
+      <button class="senior-opt" data-senior="compania"><span class="ic">🤝</span><strong>Compañía en casa</strong><span>Platicar, caminar o acompañarle un rato.</span></button>
+      <button class="senior-opt" data-senior="celular"><span class="ic">📱</span><strong>Ayuda con celular / trámites</strong><span>Celular, cuentas, pagos y papeles.</span></button>
+      <button class="senior-opt" data-senior="persona"><span class="ic">☎️</span><strong>Hablar con una persona</strong><span>Le ayudamos por teléfono o WhatsApp.</span></button>
+    </div>
+
+    <div class="card" style="margin-top:20px">
+      <h3>Cuéntenos qué necesita</h3>
+      <label for="senior-detail">Paso 2 · Escriba aquí o use su voz</label>
+      <textarea id="senior-detail" rows="4" placeholder="Ejemplo: Necesito mi medicina de la farmacia hoy en la tarde."></textarea>
+      <div class="senior-actions">
+        <button class="blue" id="btn-senior-voice" type="button">🎤 Pedir por voz</button>
+        <button class="ghost" id="btn-senior-clear" type="button">Borrar y empezar otra vez</button>
+      </div>
+      <p class="senior-note" id="senior-voice-note">Si su navegador no permite voz, puede escribir aquí o pedir que le llamemos.</p>
+
+      <div class="senior-pay">💵 <b>Pago en efectivo contra entrega:</b> no necesita tarjeta ni aplicación del banco. Paga cuando reciba su favor y lo revise.</div>
+
+      <h3>Contacto de confianza (opcional)</h3>
+      <p class="senior-note">Un familiar o persona de confianza puede recibir aviso de su favor o viaje. Su teléfono no se publica.</p>
+      <label for="senior-contact-name">Nombre de su familiar</label>
+      <input id="senior-contact-name" type="text" autocomplete="name" placeholder="Ejemplo: Mi hija">
+      <label for="senior-contact-phone">Teléfono o WhatsApp de su familiar</label>
+      <input id="senior-contact-phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="10 dígitos">
+      <label style="display:flex;gap:14px;align-items:flex-start;margin-top:18px"><input id="senior-contact-notify" type="checkbox" checked style="width:34px;height:34px;flex:0 0 34px"> Avisar a mi contacto de confianza cuando pida un favor o viaje.</label>
+
+      <div class="senior-actions">
+        <button id="btn-senior-confirm" type="button">✅ Paso 3 · Confirmar mi favor</button>
+        <button class="senior-call" id="btn-senior-call" type="button">☎️ Que me llame una persona</button>
+      </div>
+      <p class="senior-note" id="senior-status" role="status" aria-live="polite"></p>
+    </div>
+  </section>
 
   <section>
     <div class="stats">
@@ -680,6 +758,107 @@ $("btn-ride-emergency").onclick = () => {
 };
 document.querySelectorAll('input[name="ride-vehicle"]').forEach(r => r.addEventListener("change", updateRideEstimate));
 updateRideEstimate(); renderRide();
+
+
+/* Modo fácil para adultos mayores: letra/botones grandes, efectivo, contacto de confianza y voz. */
+const SENIOR_OPTIONS = {
+  mandado: { title: "Mandado para adulto mayor", budget: 80, detail: "Mandado del mercado o tienda, entrega en casa. Pago en efectivo contra entrega." },
+  despensa: { title: "Despensa para adulto mayor", budget: 150, detail: "Despensa con lista cerrada y foto del ticket. Pago en efectivo contra entrega." },
+  medicina: { title: "Medicina / farmacia para adulto mayor", budget: 80, detail: "Recoger medicina en farmacia con foto del ticket. Pago en efectivo contra entrega." },
+  cita: { title: "Acompañamiento a cita para adulto mayor", budget: 120, detail: "Acompañamiento a cita médica, clínica, banco o trámite." },
+  traslado: { title: "Traslado para adulto mayor", budget: 110, detail: "Traslado en carro o moto con seguimiento en vivo y aviso a contacto de confianza." },
+  compania: { title: "Compañía en casa para adulto mayor", budget: 100, detail: "Compañía respetuosa en casa: platicar, caminar o acompañar un rato." },
+  celular: { title: "Ayuda con celular / trámites para adulto mayor", budget: 100, detail: "Ayuda paciente con celular, cuentas, pagos o trámites." },
+  persona: { title: "Hablar con una persona de Favores", budget: 0, detail: "Quiero que una persona de Favores me ayude por teléfono o WhatsApp." }
+};
+let seniorChoice = "";
+function seniorStatus(msg) { $("senior-status").textContent = msg; toast(msg); }
+function selectSeniorOption(key) {
+  seniorChoice = key;
+  document.querySelectorAll("[data-senior]").forEach(b => b.classList.toggle("selected", b.dataset.senior === key));
+  const opt = SENIOR_OPTIONS[key];
+  if (!opt) return;
+  $("jtitle").value = opt.title;
+  $("jbudget").value = Math.max(opt.budget, 10);
+  if (!$("senior-detail").value.trim()) $("senior-detail").value = opt.detail;
+  document.querySelectorAll('input[name="jpay"]').forEach(r => { r.checked = r.value === "cod"; });
+  updatePayNote(); feeText();
+  if (key === "traslado") {
+    seniorStatus("🚕 Traslado elegido. Abajo escriba de dónde a dónde va; su contacto de confianza recibirá aviso.");
+    $("traslado").scrollIntoView({ behavior: "smooth", block: "start" });
+  } else if (key === "persona") {
+    seniorStatus("☎️ Claro. Toque «Que me llame una persona» y le ayudamos por teléfono o WhatsApp.");
+    $("btn-senior-call").scrollIntoView({ behavior: "smooth", block: "center" });
+  } else {
+    seniorStatus("✅ Elegido: " + opt.title + ". Ahora cuéntenos los detalles en el paso 2.");
+    $("senior-detail").scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+}
+document.querySelectorAll("[data-senior]").forEach(b => b.addEventListener("click", () => selectSeniorOption(b.dataset.senior)));
+$("btn-senior").onclick = () => {
+  const on = document.body.classList.toggle("senior");
+  $("btn-senior").setAttribute("aria-pressed", String(on));
+  $("btn-senior").innerHTML = on
+    ? "✅ Modo fácil activado · tocar para volver al modo normal"
+    : "👵👴 Modo fácil para adultos mayores<br><small>Letra grande · botones grandes · pasos simples</small>";
+  if (on) $("senior-panel").scrollIntoView({ behavior: "smooth", block: "start" });
+  toast(on ? "👵👴 Modo fácil activado: letra y botones grandes" : "Modo normal activado");
+};
+$("btn-senior-clear").onclick = () => {
+  seniorChoice = "";
+  document.querySelectorAll("[data-senior]").forEach(b => b.classList.remove("selected"));
+  $("senior-detail").value = ""; seniorStatus("Listo. Puede empezar otra vez en el paso 1.");
+};
+$("btn-senior-voice").onclick = () => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    $("senior-voice-note").textContent = "Este navegador no permite pedir por voz. Escriba aquí con letras grandes o toque «Que me llame una persona».";
+    $("senior-detail").focus(); seniorStatus("🎤 Voz no disponible aquí; puede escribir o pedir llamada.");
+    return;
+  }
+  const rec = new SR();
+  rec.lang = "es-MX"; rec.interimResults = false; rec.maxAlternatives = 1;
+  $("senior-voice-note").textContent = "🎤 Escuchando… hable ahora, despacio y claro.";
+  rec.onresult = e => {
+    const text = e.results[0][0].transcript;
+    $("senior-detail").value = text;
+    $("senior-voice-note").textContent = "✅ Escuchamos: «" + text + "». Revíselo y toque confirmar.";
+    seniorStatus("✅ Su pedido por voz quedó escrito. Revíselo antes de confirmar.");
+  };
+  rec.onerror = () => {
+    $("senior-voice-note").textContent = "No pudimos escucharle. Inténtelo otra vez, escriba aquí o pida que le llamemos.";
+    $("senior-detail").focus();
+  };
+  rec.start();
+};
+function seniorContactNote() {
+  const name = $("senior-contact-name").value.trim();
+  const phone = $("senior-contact-phone").value.trim();
+  const notify = $("senior-contact-notify").checked;
+  if (notify && name && phone) return " Aviso demo enviado a su contacto de confianza (" + name + "); su teléfono no se publicó.";
+  if (notify && (name || phone)) return " Para avisar a su familiar faltan nombre o teléfono completos.";
+  return "";
+}
+$("btn-senior-call").onclick = () => {
+  selectSeniorOption("persona");
+  seniorStatus("☎️ Pedido de llamada registrado (demo). Una persona de Favores le ayudará por teléfono o WhatsApp." + seniorContactNote());
+};
+$("btn-senior-confirm").onclick = async () => {
+  if (!seniorChoice) { seniorStatus("Paso 1: primero toque una opción grande, por ejemplo «Pedir un mandado»."); return; }
+  if (seniorChoice === "persona") { $("btn-senior-call").click(); return; }
+  const opt = SENIOR_OPTIONS[seniorChoice];
+  const detail = $("senior-detail").value.trim() || opt.detail;
+  $("jtitle").value = opt.title; $("jdesc").value = detail; $("jbudget").value = Math.max(opt.budget, 10);
+  document.querySelectorAll('input[name="jpay"]').forEach(r => { r.checked = r.value === "cod"; });
+  updatePayNote(); feeText();
+  const payload = { title: opt.title, description: detail, budget: Math.max(opt.budget, 10), client_id: me.id, payment_mode: "cod" };
+  const created = await tryApi("/jobs", { method: "POST", body: JSON.stringify(payload) });
+  jobs.unshift(created && created.id
+    ? Object.assign({ client: me.name, worker: null, progress: 0, status: "open", stars: 0, client_trust: me.trust }, created, { payment_mode: "cod" })
+    : { id: ++nextId, title: payload.title, description: payload.description, budget: payload.budget, client: me.name, worker: null, progress: 0, status: "open", stars: 0, payment_mode: "cod", client_trust: Object.assign({}, me.trust) });
+  render();
+  seniorStatus("✅ Favor pedido: " + opt.title + ". Paga en efectivo contra entrega." + seniorContactNote());
+};
 
 (async function init() {
   feeText(); updatePayNote(); render();
