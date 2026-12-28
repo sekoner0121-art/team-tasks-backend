@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: favores-backend
+    env: python
+    buildCommand: ""
+    startCommand: python3 -m app.server
+    envVars:
+      - key: API_TOKEN
+        sync: false
+      - key: MP_ACCESS_TOKEN
+        sync: false

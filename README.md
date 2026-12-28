@@ -35,3 +35,8 @@ Never commit tokens or personal data. Set `API_TOKEN` in the environment. See SE
 
 ## Author
 Hugo Sánchez — remote freelance, Aguascalientes, Mexico. Contact through GitHub only.
+
+## Payments and hosting
+- Mercado Pago Checkout: set `MP_ACCESS_TOKEN` in the environment (never in code). `app/payments.py` creates checkout preferences in MXN.
+- Hosting: `render.yaml` included for one-click deploy on Render; set `API_TOKEN` and `MP_ACCESS_TOKEN` as secret env vars.
+- Web UI: `docs/index.html` for GitHub Pages.
