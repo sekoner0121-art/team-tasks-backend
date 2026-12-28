@@ -3,6 +3,8 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from .store import Store
 from .marketplace import Marketplace
 market = Marketplace(os.environ.get("MARKET_DB", ":memory:"))
+from .auth import Auth
+auth = Auth(os.environ.get("AUTH_DB", ":memory:"))
 store = Store(os.environ.get("DB_PATH", "team_tasks.db"))
 TOKEN = os.environ.get("API_TOKEN", "")
 class Handler(BaseHTTPRequestHandler):
@@ -24,6 +26,8 @@ class Handler(BaseHTTPRequestHandler):
         data = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
         if self.path == "/tasks": return self._send(201, store.add_task(data["title"], data["assignee"]))
         if self.path == "/milestones": return self._send(201, store.add_milestone(data["kind"], data["title"], data["due"]))
+        if self.path == "/auth/register": return self._send(201, auth.register(data["email"], data["name"], data["role"], data["password"]))
+        if self.path == "/auth/login": return self._send(200, auth.login(data["email"], data["password"]))
         if self.path == "/users": return self._send(201, market.add_user(data["name"], data["role"]))
         if self.path == "/jobs": return self._send(201, market.post_job(data["title"], data.get("description",""), data["budget"], data["client_id"]))
         if self.path.startswith("/jobs/"):
