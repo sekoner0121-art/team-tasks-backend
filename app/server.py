@@ -16,6 +16,9 @@ class Handler(BaseHTTPRequestHandler):
     def _auth(self):
         return not TOKEN or hmac.compare_digest(self.headers.get("Authorization",""), f"Bearer {TOKEN}")
     def do_GET(self):
+        try: return self._get()
+        except (ValueError, IndexError): return self._send(400, {"error": "invalid request"})
+    def _get(self):
         if self.path == "/health": return self._send(200, {"status": "ok"})
         if not self._auth(): return self._send(401, {"error": "unauthorized"})
         if self.path == "/tasks": return self._send(200, store.list_tasks())
@@ -24,6 +27,9 @@ class Handler(BaseHTTPRequestHandler):
         if self.path.startswith("/wallet/"): return self._send(200, market.wallet(int(self.path.split("/")[2])))
         return self._send(404, {"error": "not found"})
     def do_POST(self):
+        try: return self._post()
+        except (KeyError, ValueError, IndexError, TypeError): return self._send(400, {"error": "missing or invalid field"})
+    def _post(self):
         if self.path not in ("/auth/register", "/auth/login") and not self._auth(): return self._send(401, {"error": "unauthorized"})
         try: data = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
         except Exception: return self._send(400, {"error": "invalid json"})
