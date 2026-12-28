@@ -5,6 +5,8 @@ from .marketplace import Marketplace
 market = Marketplace(os.environ.get("MARKET_DB", ":memory:"))
 from .auth import Auth
 auth = Auth(os.environ.get("AUTH_DB", ":memory:"))
+from .rides import Rides
+rides = Rides(os.environ.get("RIDES_DB", ":memory:"))
 store = Store(os.environ.get("DB_PATH", "team_tasks.db"))
 TOKEN = os.environ.get("API_TOKEN", "")
 class Handler(BaseHTTPRequestHandler):
@@ -27,6 +29,12 @@ class Handler(BaseHTTPRequestHandler):
         except Exception: return self._send(400, {"error": "invalid json"})
         if self.path == "/tasks": return self._send(201, store.add_task(data["title"], data["assignee"]))
         if self.path == "/milestones": return self._send(201, store.add_milestone(data["kind"], data["title"], data["due"]))
+        if self.path == "/rides": return self._send(201, rides.request_ride(data["rider_id"], data["origin"], data["destination"], data.get("vehicle_type","moto")))
+        if self.path.startswith("/rides/"):
+            parts=self.path.split("/"); ride_id=int(parts[2]); action=parts[3]
+            if action=="accept": return self._send(200, rides.accept_ride(ride_id, data["driver_id"]))
+            if action=="location": return self._send(200, rides.update_location(ride_id, data["lat"], data["lng"]))
+            if action=="complete": return self._send(200, rides.complete_ride(ride_id))
         if self.path == "/auth/register": return self._send(201, auth.register(data["email"], data["name"], data["role"], data["password"]))
         if self.path == "/auth/login": return self._send(200, auth.login(data["email"], data["password"]))
         if self.path == "/users": return self._send(201, market.add_user(data["name"], data["role"]))
