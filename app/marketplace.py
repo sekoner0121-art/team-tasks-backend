@@ -14,6 +14,7 @@ class Marketplace:
             c = self.db.execute("INSERT INTO users(name,role) VALUES(?,?)", (name, role)); self.db.commit()
             return self._one("SELECT * FROM users WHERE id=?", (c.lastrowid,))
     def post_job(self, title, description, budget, client_id):
+        if not title or float(budget) <= 0: return {"error": "invalid job"}
         with self.lock:
             c = self.db.execute("INSERT INTO jobs(title,description,budget,client_id,escrow) VALUES(?,?,?,?,?)", (title, description, budget, client_id, budget)); self.db.commit()
             return self._one("SELECT * FROM jobs WHERE id=?", (c.lastrowid,))
@@ -27,11 +28,11 @@ class Marketplace:
     def set_progress(self, job_id, progress):
         progress = max(0, min(100, int(progress)))
         with self.lock:
-            self.db.execute("UPDATE jobs SET progress=?,status='in_progress' WHERE id=?", (progress, job_id)); self.db.commit()
+            self.db.execute("UPDATE jobs SET progress=?,status='in_progress' WHERE id=? AND status IN ('accepted','in_progress')", (progress, job_id)); self.db.commit()
             return self._one("SELECT * FROM jobs WHERE id=?", (job_id,))
     def complete_job(self, job_id):
         job = self._one("SELECT * FROM jobs WHERE id=?", (job_id,))
-        if not job or job["status"] == "completed": return job
+        if not job or job["status"] not in ("accepted","in_progress") or not job["worker_id"]: return {"error": "job not completable"}
         payout = round(job["escrow"] * (1 - COMMISSION), 2); fee = round(job["escrow"] - payout, 2)
         with self.lock:
             self.db.execute("UPDATE users SET balance=balance+? WHERE id=?", (payout, job["worker_id"]))
@@ -39,7 +40,9 @@ class Marketplace:
         done = self._one("SELECT * FROM jobs WHERE id=?", (job_id,)); done["payout"] = payout; done["commission"] = fee
         return done
     def rate(self, user_id, stars):
+        if not 1 <= int(stars) <= 5: return {"error": "stars must be 1-5"}
         u = self._one("SELECT * FROM users WHERE id=?", (user_id,))
+        if not u: return {"error": "user not found"}
         total = u["rating"] * u["ratings"] + stars; n = u["ratings"] + 1
         with self.lock:
             self.db.execute("UPDATE users SET rating=?,ratings=? WHERE id=?", (round(total / n, 2), n, user_id)); self.db.commit()

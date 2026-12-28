@@ -1,4 +1,4 @@
-import json, os
+import json, os, hmac
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from .store import Store
 from .marketplace import Marketplace
@@ -12,7 +12,7 @@ class Handler(BaseHTTPRequestHandler):
         body = json.dumps(obj).encode()
         self.send_response(code); self.send_header("Content-Type", "application/json"); self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body)
     def _auth(self):
-        return not TOKEN or self.headers.get("Authorization") == f"Bearer {TOKEN}"
+        return not TOKEN or hmac.compare_digest(self.headers.get("Authorization",""), f"Bearer {TOKEN}")
     def do_GET(self):
         if self.path == "/health": return self._send(200, {"status": "ok"})
         if not self._auth(): return self._send(401, {"error": "unauthorized"})
@@ -22,8 +22,9 @@ class Handler(BaseHTTPRequestHandler):
         if self.path.startswith("/wallet/"): return self._send(200, market.wallet(int(self.path.split("/")[2])))
         return self._send(404, {"error": "not found"})
     def do_POST(self):
-        if not self._auth(): return self._send(401, {"error": "unauthorized"})
-        data = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+        if self.path not in ("/auth/register", "/auth/login") and not self._auth(): return self._send(401, {"error": "unauthorized"})
+        try: data = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+        except Exception: return self._send(400, {"error": "invalid json"})
         if self.path == "/tasks": return self._send(201, store.add_task(data["title"], data["assignee"]))
         if self.path == "/milestones": return self._send(201, store.add_milestone(data["kind"], data["title"], data["due"]))
         if self.path == "/auth/register": return self._send(201, auth.register(data["email"], data["name"], data["role"], data["password"]))

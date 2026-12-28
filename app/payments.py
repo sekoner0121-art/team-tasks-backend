@@ -2,6 +2,7 @@
 import json, os, urllib.request
 MP_TOKEN = os.environ.get("MP_ACCESS_TOKEN", "")
 def create_preference(title, amount, external_reference):
+    if float(amount) <= 0: return {"status": "invalid_amount"}
     if not MP_TOKEN:
         return {"status": "not_configured", "message": "Set MP_ACCESS_TOKEN to enable real payments"}
     body = json.dumps({"items": [{"title": title, "quantity": 1, "unit_price": float(amount), "currency_id": "MXN"}],

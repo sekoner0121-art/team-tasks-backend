@@ -10,6 +10,7 @@ class Auth:
         return hashlib.pbkdf2_hmac("sha256", password.encode(), bytes.fromhex(salt), 100_000).hex()
     def register(self, email, name, role, password):
         if len(password) < 8: return {"error": "password too short"}
+        if "@" not in email or role not in ("client","worker"): return {"error": "invalid email or role"}
         salt = secrets.token_hex(16)
         try:
             with self.lock:
