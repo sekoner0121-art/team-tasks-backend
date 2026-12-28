@@ -25,6 +25,11 @@ API_TOKEN=change-me PORT=8000 python3 -m app.server
 python3 -m unittest discover -s tests
 ```
 
+## Task Marketplace MVP
+Uber-style tasks: clients post jobs, workers accept, progress is tracked, payment is held in escrow and released on completion with a 10% platform commission.
+- `POST /users` · `GET/POST /jobs` · `POST /jobs/{id}/accept|progress|complete|rate` · `GET /wallet/{user_id}`
+- Web UI: `web/marketplace.html`
+
 ## Security
 Never commit tokens or personal data. Set `API_TOKEN` in the environment. See SECURITY.md.
 
