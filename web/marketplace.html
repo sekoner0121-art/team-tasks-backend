@@ -83,6 +83,16 @@ footer{border-top:1px solid var(--border);padding:26px 0;color:var(--muted);font
 .pill.pay-advance{color:var(--orange);border-color:var(--orange)}
 .pill.pay-escrow{color:var(--green);border-color:var(--green)}
 .payline{margin-top:8px;font-size:13px;color:var(--muted)}
+.trust{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:800;padding:3px 11px;border-radius:999px;border:1px solid var(--border);white-space:nowrap;vertical-align:middle}
+.trust.nueva{color:var(--orange);border-color:var(--orange);background:rgba(255,166,87,.08)}
+.trust.media{color:var(--blue);border-color:var(--blue);background:rgba(88,166,255,.08)}
+.trust.alta{color:var(--green);border-color:var(--green);background:rgba(63,185,80,.08)}
+.trustline{margin-top:8px;font-size:13px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.trustdetail{font-size:12.5px;color:var(--muted)}
+.trustgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.trustgrid .card p{color:var(--muted);margin:8px 0 0;font-size:14.5px}
+.trustformula{margin-top:14px;background:var(--panel);border:1px solid var(--green);border-radius:14px;padding:16px 18px;font-size:14.5px}
+.trustformula b{color:var(--green)}
 </style>
 </head>
 <body>
@@ -122,6 +132,7 @@ footer{border-top:1px solid var(--border);padding:26px 0;color:var(--muted);font
           </select>
           <button class="full ghost" id="btn-user">Crear / cambiar cuenta</button>
           <p class="meta" id="whoami" style="margin-top:10px"></p>
+          <div class="trustline" id="mytrust"></div>
         </div>
 
         <div class="card" style="margin-top:18px">
@@ -139,6 +150,7 @@ footer{border-top:1px solid var(--border);padding:26px 0;color:var(--muted);font
             <label class="payopt"><input type="radio" name="jpay" value="escrow" checked><span><b>🔒 Pago retenido (recomendado)</b><small>Tu dinero queda retenido por la plataforma y se libera solo al completar el favor.</small></span></label>
           </div>
           <div class="paynote" id="paynote"></div>
+          <div class="paynote" id="trustpay" style="border-left-color:var(--green);background:rgba(63,185,80,.08)"></div>
           <div class="feebox" id="feebox"></div>
           <button class="full" id="btn-publish">Publicar tarea</button>
         </div>
@@ -172,6 +184,17 @@ footer{border-top:1px solid var(--border);padding:26px 0;color:var(--muted);font
     <div class="safe"><b>🔒 Confianza sin riesgos:</b> en Favores nunca se prestan tarjetas de crédito ni de tienda, ni se comparten datos bancarios. La forma segura: el anfitrión compra por ti (por ejemplo tu despensa en Sam's con su membresía) y tú pagas por la plataforma, con el dinero retenido hasta que recibes tu favor. Foto de evidencia al recoger y al entregar.</div>
   </section>
 
+  <section id="confiabilidad">
+    <h2>🛡️ Factor de confiabilidad</h2>
+    <p style="color:var(--muted);margin:-6px 0 18px">Cada usuario tiene una insignia de <b>0 a 100</b>. No es un adorno: ayuda a decidir cómo pagar con seguridad antes de aceptar o publicar un favor.</p>
+    <div class="trustgrid">
+      <div class="card"><span class="trust nueva">🛡️ 0–39/100 · Nueva</span><p>Cuenta nueva o con poco historial. Pago sugerido: <b>anticipo</b> si hay que comprar algo, o <b>pago retenido</b>. Evita contra entrega hasta crear historial.</p></div>
+      <div class="card"><span class="trust media">🛡️ 40–69/100 · Media</span><p>Ya tiene algo de historial, pero aún está construyendo confianza. Pago sugerido: <b>pago retenido</b>, liberado solo al completar el favor.</p></div>
+      <div class="card"><span class="trust alta">🛡️ 70–100/100 · Alta</span><p>Historial sólido y buenas calificaciones. Puede trabajar con <b>pago contra entrega</b> en favores simples, además de anticipo o retenido cuando aplique.</p></div>
+    </div>
+    <div class="trustformula"><b>¿Cómo sube tu confiabilidad?</b> Se calcula con tu calificación promedio (hasta 40 puntos), tus favores completados (hasta 40 puntos, tope a los 20 favores) y tu identidad verificada (20 puntos). Completa favores, pide buenas calificaciones cumpliendo lo acordado y verifica tu identidad para subir de Nueva a Media y de Media a Alta.</div>
+  </section>
+
   <section>
     <h2>¿Cómo funciona?</h2>
     <div class="how">
@@ -183,7 +206,7 @@ footer{border-top:1px solid var(--border);padding:26px 0;color:var(--muted);font
   </section>
 </div>
 
-<footer>Favores · MVP de marketplace de tareas · Contra entrega, anticipo o pago retenido · Comisión 10%</footer>
+<footer>Favores · MVP de marketplace de tareas · Confiabilidad 0–100 · Contra entrega, anticipo o pago retenido · Comisión 10%</footer>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -196,13 +219,13 @@ footer{border-top:1px solid var(--border);padding:26px 0;color:var(--muted);font
 const API = "";
 const COMMISSION = 0.10;
 let live = false;
-let me = { id: 1, name: "Cliente Demo", role: "client" };
+let me = { id: 1, name: "Cliente Demo", role: "client", trust: { rating: 4.0, ratings: 5, completed: 5, verified: false } };
 let balance = 0;
 let nextId = 100;
 let jobs = [
-  { id: 1, title: "Diseñar imagen para redes sociales", description: "Una imagen promocional cuadrada con texto y colores de la marca. Entregar PNG.", budget: 300, client: "Cliente A", worker: null, progress: 0, status: "open", stars: 0, payment_mode: "escrow" },
-  { id: 2, title: "Capturar 50 registros en hoja de cálculo", description: "Pasar datos de una lista a Excel, sin duplicados, entregar archivo limpio.", budget: 250, client: "Cliente B", worker: null, progress: 0, status: "open", stars: 0, payment_mode: "cod" },
-  { id: 3, title: "Editar video corto de 30 segundos", description: "Cortar, subtítulos y música libre de derechos. Formato vertical.", budget: 500, client: "Cliente C", worker: "Trabajador Demo", progress: 60, status: "in_progress", stars: 0, payment_mode: "advance" }
+  { id: 1, title: "Diseñar imagen para redes sociales", description: "Una imagen promocional cuadrada con texto y colores de la marca. Entregar PNG.", budget: 300, client: "Cliente A", worker: null, progress: 0, status: "open", stars: 0, payment_mode: "escrow", client_trust: { rating: 4.2, ratings: 6, completed: 6, verified: false } },
+  { id: 2, title: "Capturar 50 registros en hoja de cálculo", description: "Pasar datos de una lista a Excel, sin duplicados, entregar archivo limpio.", budget: 250, client: "Cliente B", worker: null, progress: 0, status: "open", stars: 0, payment_mode: "cod", client_trust: { rating: 4.9, ratings: 38, completed: 38, verified: true } },
+  { id: 3, title: "Editar video corto de 30 segundos", description: "Cortar, subtítulos y música libre de derechos. Formato vertical.", budget: 500, client: "Cliente C", worker: "Trabajador Demo", progress: 60, status: "in_progress", stars: 0, payment_mode: "advance", client_trust: { rating: 0, ratings: 0, completed: 0, verified: false }, worker_trust: { rating: 4.8, ratings: 25, completed: 25, verified: true } }
 ];
 const $ = id => document.getElementById(id);
 const money = n => "$" + Number(n).toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -215,7 +238,41 @@ const PAYMENT_MODES = {
 };
 const payMode = j => PAYMENT_MODES[j.payment_mode] ? j.payment_mode : "escrow";
 const selectedPayMode = () => (document.querySelector('input[name="jpay"]:checked') || {}).value || "escrow";
-function updatePayNote() { $("paynote").textContent = PAYMENT_MODES[selectedPayMode()].note; }
+function updatePayNote() { $("paynote").textContent = PAYMENT_MODES[selectedPayMode()].note; updateTrustPay(); }
+/* Factor de confiabilidad 0-100: calificacion hasta 40 + favores completados hasta 40 (tope 20) + identidad verificada 20. */
+function trustData(raw) {
+  const t = raw || {};
+  const rating = Math.max(0, Math.min(5, Number(t.rating ?? t.average_rating ?? t.stars_avg) || 0));
+  const completed = Math.max(0, Number(t.completed ?? t.completed_jobs ?? t.jobs_completed) || 0);
+  const verified = !!(t.verified ?? t.identity_verified ?? t.id_verified);
+  const given = Number(t.score ?? t.trust_score ?? t.reliability);
+  const score = Number.isFinite(given) && (t.score !== undefined || t.trust_score !== undefined || t.reliability !== undefined)
+    ? Math.max(0, Math.min(100, Math.round(given)))
+    : Math.round((rating / 5) * 40 + (Math.min(completed, 20) / 20) * 40 + (verified ? 20 : 0));
+  return { rating: rating, ratings: Math.max(0, Number(t.ratings) || 0), completed: completed, verified: verified, score: score };
+}
+function jobTrust(j, who) {
+  const nested = j[who + "_trust"] || (who === "client" ? j.trust : null);
+  if (nested) return trustData(nested);
+  return trustData({ rating: j[who + "_rating"], completed: j[who + "_completed"], verified: j[who + "_verified"], score: j[who + "_trust_score"] });
+}
+function trustLevel(score) { return score >= 70 ? "Alta" : score >= 40 ? "Media" : "Nueva"; }
+function trustBadge(t) {
+  const level = trustLevel(t.score);
+  const detail = "★ " + (t.rating ? t.rating.toFixed(1) : "sin calificación") + " · " + t.completed + " favores completados · " + (t.verified ? "identidad verificada" : "identidad sin verificar");
+  return "<span class='trust " + level.toLowerCase() + "' title='" + esc(detail) + "'>🛡️ Confiabilidad " + t.score + "/100 · " + level + "</span> <span class='trustdetail'>" + esc(detail) + "</span>";
+}
+function suggestedPayment(t) {
+  const level = trustLevel(t.score);
+  if (level === "Alta") return { mode: "cod", text: "confiabilidad Alta: puede ser pago contra entrega en favores simples" };
+  if (level === "Media") return { mode: "escrow", text: "confiabilidad Media: se sugiere pago retenido" };
+  return { mode: "advance", text: "confiabilidad Nueva: se sugiere anticipo si hay que comprar algo, o pago retenido" };
+}
+function updateTrustPay() {
+  const el = $("trustpay"); if (!el) return;
+  const t = trustData(me.trust), sug = suggestedPayment(t);
+  el.innerHTML = "Tu insignia: " + trustBadge(t) + "<br>Pago sugerido por tu confiabilidad: <b>" + esc(sug.text) + "</b>.";
+}
 
 async function api(path, opts) {
   const r = await fetch(API + path, Object.assign({ headers: { "Content-Type": "application/json" } }, opts || {}));
@@ -248,6 +305,8 @@ function statusPill(j) {
 function render() {
   $("balance").textContent = money(balance);
   $("whoami").textContent = "Actúas como " + me.name + " (" + (me.role === "client" ? "cliente" : "trabajador") + ") · id " + me.id;
+  $("mytrust").innerHTML = trustBadge(trustData(me.trust));
+  updateTrustPay();
   $("st-open").textContent = jobs.filter(j => j.status === "open").length;
   $("st-progress").textContent = jobs.filter(j => j.status === "in_progress").length;
   $("st-done").textContent = jobs.filter(j => j.status === "completed" || j.status === "rated").length;
@@ -276,6 +335,9 @@ function render() {
     return "<article class='job'><div class='top'><div><h4>" + esc(j.title) + "</h4>" +
       "<p class='desc'>" + esc(j.description || "") + "</p>" +
       "<div class='meta'>Cliente: " + esc(j.client || "—") + (j.worker ? " · Trabajador: " + esc(j.worker) : "") + "</div>" +
+      "<div class='trustline'><span class='meta'>Cliente</span>" + trustBadge(jobTrust(j, "client")) + "</div>" +
+      (j.worker ? "<div class='trustline'><span class='meta'>Trabajador</span>" + trustBadge(jobTrust(j, "worker")) + "</div>" : "") +
+      "<div class='payline'>Pago sugerido por la confiabilidad del cliente: <b>" + esc(suggestedPayment(jobTrust(j, "client")).text) + "</b></div>" +
       "<div class='payline'><span class='pill pay-" + payMode(j) + "'>" + PAYMENT_MODES[payMode(j)].label + "</span></div>" +
       "<div class='payline'>" + PAYMENT_MODES[payMode(j)].note + "</div></div>" +
       "<div class='budget'><div class='amt'>" + money(j.budget) + "</div><div class='net'>trabajador recibe " + money(net(j.budget)) + "</div>" +
@@ -291,7 +353,8 @@ $("btn-user").onclick = async () => {
   const name = $("uname").value.trim() || "Usuario Demo";
   const role = $("urole").value;
   const u = await tryApi("/users", { method: "POST", body: JSON.stringify({ name: name, role: role }) });
-  me = u && u.id ? { id: u.id, name: name, role: role } : { id: ++nextId, name: name, role: role };
+  me = u && u.id ? { id: u.id, name: name, role: role, trust: u.trust || { rating: u.rating, completed: u.completed, verified: u.verified, score: u.trust_score } }
+    : { id: ++nextId, name: name, role: role, trust: { rating: 0, ratings: 0, completed: 0, verified: false } };
   toast("Cuenta lista: " + me.name + " (" + (role === "client" ? "cliente" : "trabajador") + ")");
   refreshWallet();
 };
@@ -302,8 +365,8 @@ $("btn-publish").onclick = async () => {
   if (budget < 10) { toast("El presupuesto mínimo es $10"); return; }
   const payload = { title: title, description: $("jdesc").value.trim(), budget: budget, client_id: me.id, payment_mode: selectedPayMode() };
   const created = await tryApi("/jobs", { method: "POST", body: JSON.stringify(payload) });
-  jobs.unshift(created && created.id ? Object.assign({ client: me.name, worker: null, progress: 0, status: "open", stars: 0 }, created, { payment_mode: created.payment_mode || payload.payment_mode })
-    : { id: ++nextId, title: title, description: payload.description, budget: budget, client: me.name, worker: null, progress: 0, status: "open", stars: 0, payment_mode: payload.payment_mode });
+  jobs.unshift(created && created.id ? Object.assign({ client: me.name, worker: null, progress: 0, status: "open", stars: 0, client_trust: me.trust }, created, { payment_mode: created.payment_mode || payload.payment_mode, client_trust: created.client_trust || me.trust })
+    : { id: ++nextId, title: title, description: payload.description, budget: budget, client: me.name, worker: null, progress: 0, status: "open", stars: 0, payment_mode: payload.payment_mode, client_trust: Object.assign({}, me.trust) });
   $("jtitle").value = ""; $("jdesc").value = "";
   toast("📝 Tarea publicada · " + PAYMENT_MODES[payload.payment_mode].label);
   render();
@@ -311,7 +374,7 @@ $("btn-publish").onclick = async () => {
 window.acceptJob = async id => {
   await tryApi("/jobs/" + id + "/accept", { method: "POST", body: JSON.stringify({ worker_id: me.id }) });
   const j = jobs.find(x => x.id === id);
-  j.status = "in_progress"; j.worker = me.name; j.progress = Math.max(j.progress, 5);
+  j.status = "in_progress"; j.worker = me.name; j.worker_trust = Object.assign({}, me.trust); j.progress = Math.max(j.progress, 5);
   toast("✋ Tarea aceptada · a darle");
   render();
 };
@@ -329,6 +392,8 @@ window.completeJob = async id => {
   await tryApi("/jobs/" + id + "/complete", { method: "POST", body: "{}" });
   const j = jobs.find(x => x.id === id);
   j.status = "completed"; j.progress = 100;
+  j.worker_trust = trustData(j.worker_trust); j.worker_trust.completed += 1;
+  if (j.worker === me.name) { me.trust = trustData(me.trust); me.trust.completed += 1; }
   balance += net(j.budget);
   toast("✅ Pago " + PAYMENT_MODES[payMode(j)].short + ": " + money(net(j.budget)) + " (comisión 10%: " + money(j.budget * COMMISSION) + ")");
   refreshWallet();
@@ -337,6 +402,10 @@ window.rateJob = async (id, stars) => {
   await tryApi("/jobs/" + id + "/rate", { method: "POST", body: JSON.stringify({ stars: stars }) });
   const j = jobs.find(x => x.id === id);
   j.status = "rated"; j.stars = stars;
+  j.worker_trust = trustData(j.worker_trust);
+  j.worker_trust.rating = (j.worker_trust.rating * j.worker_trust.ratings + stars) / (j.worker_trust.ratings + 1);
+  j.worker_trust.ratings += 1;
+  if (j.worker === me.name) { me.trust = trustData(me.trust); me.trust.rating = (me.trust.rating * me.trust.ratings + stars) / (me.trust.ratings + 1); me.trust.ratings += 1; }
   toast("⭐ Calificado con " + stars + " estrellas");
   render();
 };
@@ -344,7 +413,10 @@ window.pickCategory = (title, price) => {
   $("jtitle").value = title;
   $("jbudget").value = price;
   const t = title.toLowerCase();
-  const mode = /sam|mandado|pago o trámite/.test(t) ? "advance" : /entregar|fila|compañía|mascota/.test(t) ? "cod" : "escrow";
+  let mode = /sam|mandado|pago o trámite/.test(t) ? "advance" : /entregar|fila|compañía|mascota/.test(t) ? "cod" : "escrow";
+  const myLevel = trustLevel(trustData(me.trust).score);
+  if (mode === "cod" && myLevel === "Media") mode = "escrow";
+  if (mode === "cod" && myLevel === "Nueva") mode = "escrow";
   document.querySelectorAll('input[name="jpay"]').forEach(r => { r.checked = r.value === mode; });
   updatePayNote();
   feeText();
