@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team Tasks Backend — Hugo Sánchez</title>
+<meta name="description" content="Backend for remote team task tracking: assigned tasks, progress percentages, contract and payment milestones. REST API, JSON, token authentication, SQLite, zero dependencies.">
+<style>
+:root{--bg:#0d1117;--panel:#161b22;--border:#30363d;--text:#e6edf3;--muted:#8b949e;--blue:#58a6ff;--green:#3fb950;--orange:#ffa657;--purple:#d2a8ff}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+header{border-bottom:1px solid var(--border);padding:18px 0}header .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{font-weight:700}.logo span{color:var(--blue)}
+nav a{margin-left:18px;color:var(--muted);font-size:14px}
+.hero{padding:72px 0 48px;text-align:center}
+.hero h1{font-size:clamp(36px,6vw,58px);margin:0 0 14px;line-height:1.1}
+.hero p{color:var(--muted);font-size:19px;max-width:720px;margin:0 auto 28px}
+.btn{display:inline-block;padding:12px 22px;border-radius:8px;font-weight:600;margin:4px}
+.btn.primary{background:#238636;color:#fff}.btn.ghost{border:1px solid var(--border);color:var(--text);background:var(--panel)}
+.badges{margin-top:22px;color:var(--muted);font-size:14px}.badges b{color:var(--green)}
+section{padding:44px 0}h2{font-size:30px;margin:0 0 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:22px}
+.card h3{margin:0 0 8px;font-size:18px}.card p{margin:0;color:var(--muted)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+th,td{padding:12px 16px;text-align:left;border-bottom:1px solid var(--border);font-size:15px}
+th{color:var(--muted);font-weight:600}tr:last-child td{border-bottom:none}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px}
+.method{font-weight:700}.get{color:var(--green)}.post{color:var(--orange)}
+pre{background:#010409;border:1px solid var(--border);border-radius:12px;padding:20px;overflow-x:auto;font-size:14px;line-height:1.55}
+.demo{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:24px}
+.demo h3{margin-top:0}
+form.row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+input,select{background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:15px}
+input[type=text]{flex:1;min-width:180px}
+button{background:#238636;color:#fff;border:none;border-radius:8px;padding:10px 18px;font-weight:600;cursor:pointer}
+.task{border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:12px;background:var(--bg)}
+.task .top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.task .who{color:var(--muted);font-size:14px}
+.pill{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid var(--border);color:var(--muted)}
+.pill.in_progress{color:var(--orange);border-color:var(--orange)}.pill.done{color:var(--green);border-color:var(--green)}
+.bar{height:10px;background:#21262d;border-radius:999px;margin:12px 0 8px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#1f6feb,var(--green));border-radius:999px;transition:width .25s}
+.task input[type=range]{width:100%;padding:0}
+.mile{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.mile:last-child{border-bottom:none}.mile .due{color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:20px}
+.stat{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center}
+.stat b{font-size:30px;display:block}.stat span{color:var(--muted);font-size:14px}
+footer{border-top:1px solid var(--border);padding:32px 0;color:var(--muted);text-align:center}
+@media(max-width:640px){th:nth-child(3),td:nth-child(3){display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="logo">Team Tasks <span>Backend</span></div>
+<nav><a href="#features">Features</a><a href="#api">API</a><a href="#demo">Live demo</a><a href="#security">Security</a><a href="https://github.com/sekoner0121-art/team-tasks-backend">GitHub</a></nav>
+</div></header>
+
+<div class="wrap">
+<div class="hero">
+<h1>Remote team tasks,<br>tracked like a pro.</h1>
+<p>Backend for remote team task tracking: assigned tasks, progress percentages, and contract &amp; payment milestones. REST API, JSON, token authentication, SQLite — zero external dependencies.</p>
+<a class="btn primary" href="#demo">Try the live demo</a>
+<a class="btn ghost" href="https://github.com/sekoner0121-art/team-tasks-backend">View repository</a>
+<div class="badges">Python standard library · <b>Tests included</b> · SQLite · REST + JSON</div>
+</div>
+
+<section id="features">
+<h2>Features</h2>
+<div class="grid">
+<div class="card"><h3><span class="dot" style="background:var(--blue)"></span>Assigned tasks</h3><p>Tasks per team member with clear ownership, created and listed through a simple REST API.</p></div>
+<div class="card"><h3><span class="dot" style="background:var(--green)"></span>Progress percentages</h3><p>Progress from 0 to 100 with automatic status: pending, in progress, done.</p></div>
+<div class="card"><h3><span class="dot" style="background:var(--orange)"></span>Contract &amp; payment milestones</h3><p>Milestones with kind, title and due date — contract signing, first payment, delivery dates.</p></div>
+<div class="card"><h3><span class="dot" style="background:var(--purple)"></span>Token authentication</h3><p>Optional bearer-token auth. Set <code>API_TOKEN</code> in the environment; never in code.</p></div>
+<div class="card"><h3><span class="dot" style="background:var(--blue)"></span>SQLite storage</h3><p>Embedded SQLite database, thread-safe writes, no database server to install or maintain.</p></div>
+<div class="card"><h3><span class="dot" style="background:var(--green)"></span>Zero dependencies + tests</h3><p>Pure Python standard library. Unit tests included and passing out of the box.</p></div>
+</div>
+</section>
+
+<section id="api">
+<h2>API endpoints</h2>
+<table>
+<tr><th>Method</th><th>Endpoint</th><th>Description</th></tr>
+<tr><td class="method get">GET</td><td><code>/health</code></td><td>Health check</td></tr>
+<tr><td class="method get">GET</td><td><code>/tasks</code></td><td>List all tasks</td></tr>
+<tr><td class="method post">POST</td><td><code>/tasks</code></td><td>Create task <code>{"title":"...","assignee":"..."}</code></td></tr>
+<tr><td class="method post">POST</td><td><code>/tasks/{id}/progress</code></td><td>Update progress <code>{"progress":70}</code></td></tr>
+<tr><td class="method get">GET</td><td><code>/milestones</code></td><td>List milestones by due date</td></tr>
+<tr><td class="method post">POST</td><td><code>/milestones</code></td><td>Create milestone <code>{"kind":"payment","title":"...","due":"2026-12-28"}</code></td></tr>
+</table>
+
+<h2 style="margin-top:36px">Run it &amp; use it</h2>
+<pre><code># Start the server
+API_TOKEN=change-me PORT=8000 python3 -m app.server
+
+# Create a task
+curl -X POST http://localhost:8000/tasks \
+  -H "Authorization: Bearer change-me" \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Account setup","assignee":"Hugo"}'
+
+# Update progress to 70%
+curl -X POST http://localhost:8000/tasks/1/progress \
+  -H "Authorization: Bearer change-me" \
+  -H "Content-Type: application/json" \
+  -d '{"progress":70}'
+
+# Add a payment milestone
+curl -X POST http://localhost:8000/milestones \
+  -H "Authorization: Bearer change-me" \
+  -H "Content-Type: application/json" \
+  -d '{"kind":"payment","title":"First payment","due":"2026-12-28"}'
+
+# Run the tests
+python3 -m unittest discover -s tests</code></pre>
+</section>
+
+<section id="demo">
+<h2>Live demo dashboard</h2>
+<p style="color:var(--muted)">Interactive demo in pure JavaScript — same logic as the backend: progress drives status automatically. Data lives only in your browser.</p>
+<div class="demo">
+<div class="stats">
+<div class="stat"><b id="st-total">0</b><span>Tasks</span></div>
+<div class="stat"><b id="st-avg">0%</b><span>Average progress</span></div>
+<div class="stat"><b id="st-done">0</b><span>Done</span></div>
+<div class="stat"><b id="st-miles">0</b><span>Milestones</span></div>
+</div>
+<form class="row" id="task-form">
+<input type="text" id="task-title" placeholder="New task title" required>
+<input type="text" id="task-who" placeholder="Assignee" style="flex:0 1 160px" required>
+<button type="submit">Add task</button>
+</form>
+<div id="tasks"></div>
+<h3 style="margin-top:28px">Milestones</h3>
+<form class="row" id="mile-form">
+<select id="mile-kind"><option value="contract">Contract</option><option value="payment">Payment</option><option value="delivery">Delivery</option></select>
+<input type="text" id="mile-title" placeholder="Milestone title" required>
+<input type="date" id="mile-due" required>
+<button type="submit">Add milestone</button>
+</form>
+<div id="miles"></div>
+</div>
+</section>
+
+<section id="security">
+<h2>Security</h2>
+<div class="grid">
+<div class="card"><h3>Tokens in environment</h3><p><code>API_TOKEN</code> is read from the environment, never committed to code or repositories.</p></div>
+<div class="card"><h3>No personal data in repo</h3><p>Client names, phone numbers, addresses and credentials stay out of the codebase. A hardened <code>.gitignore</code> blocks secrets, keystores and client files.</p></div>
+<div class="card"><h3>Rotate if exposed</h3><p>If a secret is ever committed, rotate it immediately — deleting the file does not remove it from history.</p></div>
+</div>
+</section>
+</div>
+
+<footer>
+<div class="wrap">Built by <b>Hugo Sánchez</b> — remote freelance, Aguascalientes, Mexico.<br>
+Contact through <a href="https://github.com/sekoner0121-art">GitHub</a> only. No personal email, phone or client data is published here.</div>
+</footer>
+
+<script>
+var tasks=[
+ {id:1,title:"CRM setup and client import",assignee:"Hugo",progress:100},
+ {id:2,title:"Account setup for international client",assignee:"Hugo",progress:70},
+ {id:3,title:"Backend API and tests",assignee:"Team",progress:40},
+ {id:4,title:"App page and screenshots",assignee:"Team",progress:10}
+];
+var miles=[
+ {kind:"contract",title:"Contract signed with full names",due:"2026-12-28"},
+ {kind:"payment",title:"First payment",due:"2026-12-31"},
+ {kind:"delivery",title:"Remaining tasks delivered",due:"2027-01-05"}
+];
+var nextId=5;
+function status(p){return p===100?"done":p>0?"in_progress":"pending"}
+function label(s){return s==="done"?"Done":s==="in_progress"?"In progress":"Pending"}
+function esc(s){return s.replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function render(){
+ var box=document.getElementById("tasks");box.innerHTML="";
+ tasks.forEach(function(t){
+  var s=status(t.progress),div=document.createElement("div");div.className="task";
+  div.innerHTML='<div class="top"><div><b>'+esc(t.title)+'</b><div class="who">Assigned to '+esc(t.assignee)+'</div></div>'+
+   '<span class="pill '+s+'">'+label(s)+' · '+t.progress+'%</span></div>'+
+   '<div class="bar"><i style="width:'+t.progress+'%"></i></div>'+
+   '<input type="range" min="0" max="100" step="5" value="'+t.progress+'" aria-label="Progress">';
+  div.querySelector("input").addEventListener("input",function(e){t.progress=+e.target.value;render()});
+  box.appendChild(div);
+ });
+ var mb=document.getElementById("miles");mb.innerHTML="";
+ miles.slice().sort(function(a,b){return a.due<b.due?-1:1}).forEach(function(m){
+  var d=document.createElement("div");d.className="mile";
+  d.innerHTML="<span><b>"+esc(m.kind)+"</b> — "+esc(m.title)+'</span><span class="due">'+esc(m.due)+"</span>";
+  mb.appendChild(d);
+ });
+ var avg=tasks.length?Math.round(tasks.reduce(function(a,t){return a+t.progress},0)/tasks.length):0;
+ document.getElementById("st-total").textContent=tasks.length;
+ document.getElementById("st-avg").textContent=avg+"%";
+ document.getElementById("st-done").textContent=tasks.filter(function(t){return t.progress===100}).length;
+ document.getElementById("st-miles").textContent=miles.length;
+}
+document.getElementById("task-form").addEventListener("submit",function(e){
+ e.preventDefault();
+ tasks.push({id:nextId++,title:document.getElementById("task-title").value.trim(),assignee:document.getElementById("task-who").value.trim(),progress:0});
+ e.target.reset();render();
+});
+document.getElementById("mile-form").addEventListener("submit",function(e){
+ e.preventDefault();
+ miles.push({kind:document.getElementById("mile-kind").value,title:document.getElementById("mile-title").value.trim(),due:document.getElementById("mile-due").value});
+ e.target.reset();render();
+});
+render();
+</script>
+</body>
+</html>
