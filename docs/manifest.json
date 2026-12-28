@@ -1,0 +1,21 @@
+{
+  "name": "Favores",
+  "short_name": "Favores",
+  "description": "Pide un favor. Alguien lo hace. Pagas al completar.",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1877f2",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
