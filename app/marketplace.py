@@ -5,7 +5,7 @@ class Marketplace:
         self.db = sqlite3.connect(path, check_same_thread=False); self.db.row_factory = sqlite3.Row; self.lock = threading.Lock()
         self.db.executescript("""
         CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, name TEXT, role TEXT, balance REAL DEFAULT 0, rating REAL DEFAULT 0, ratings INTEGER DEFAULT 0);
-        CREATE TABLE IF NOT EXISTS jobs(id INTEGER PRIMARY KEY, title TEXT, description TEXT, budget REAL, client_id INTEGER, worker_id INTEGER, progress INTEGER DEFAULT 0, status TEXT DEFAULT 'open', escrow REAL DEFAULT 0);
+        CREATE TABLE IF NOT EXISTS jobs(id INTEGER PRIMARY KEY, title TEXT, description TEXT, budget REAL, client_id INTEGER, worker_id INTEGER, progress INTEGER DEFAULT 0, status TEXT DEFAULT 'open', escrow REAL DEFAULT 0, payment_mode TEXT DEFAULT 'escrow');
         """)
     def _one(self, q, p=()):
         r = self.db.execute(q, p).fetchone(); return dict(r) if r else None
@@ -13,10 +13,11 @@ class Marketplace:
         with self.lock:
             c = self.db.execute("INSERT INTO users(name,role) VALUES(?,?)", (name, role)); self.db.commit()
             return self._one("SELECT * FROM users WHERE id=?", (c.lastrowid,))
-    def post_job(self, title, description, budget, client_id):
+    def post_job(self, title, description, budget, client_id, payment_mode='escrow'):
+        if payment_mode not in ('escrow','cod','advance'): payment_mode='escrow'
         if not title or float(budget) <= 0: return {"error": "invalid job"}
         with self.lock:
-            c = self.db.execute("INSERT INTO jobs(title,description,budget,client_id,escrow) VALUES(?,?,?,?,?)", (title, description, budget, client_id, budget)); self.db.commit()
+            c = self.db.execute("INSERT INTO jobs(title,description,budget,client_id,escrow,payment_mode) VALUES(?,?,?,?,?,?)", (title, description, budget, client_id, budget if payment_mode!="cod" else 0, payment_mode)); self.db.commit()
             return self._one("SELECT * FROM jobs WHERE id=?", (c.lastrowid,))
     def list_jobs(self, status=None):
         q = "SELECT * FROM jobs" + (" WHERE status=?" if status else "") + " ORDER BY id DESC"
@@ -49,3 +50,13 @@ class Marketplace:
         return self._one("SELECT * FROM users WHERE id=?", (user_id,))
     def wallet(self, user_id):
         return self._one("SELECT id,name,role,balance,rating,ratings FROM users WHERE id=?", (user_id,))
+
+def trust_score(user, completed_jobs=0, verified=False):
+    """0-100 reliability: rating 50, completed jobs 30, verified identity 20."""
+    rating_part = (user.get("rating", 0) / 5) * 50 if user.get("ratings") else 25
+    jobs_part = min(completed_jobs, 20) / 20 * 30
+    verified_part = 20 if verified else 0
+    score = round(rating_part + jobs_part + verified_part)
+    level = "Alta" if score >= 80 else "Media" if score >= 55 else "Nueva"
+    suggested = "cod" if score >= 80 else "escrow" if score >= 55 else "advance"
+    return {"score": score, "level": level, "suggested_payment_mode": suggested}

@@ -30,7 +30,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/auth/register": return self._send(201, auth.register(data["email"], data["name"], data["role"], data["password"]))
         if self.path == "/auth/login": return self._send(200, auth.login(data["email"], data["password"]))
         if self.path == "/users": return self._send(201, market.add_user(data["name"], data["role"]))
-        if self.path == "/jobs": return self._send(201, market.post_job(data["title"], data.get("description",""), data["budget"], data["client_id"]))
+        if self.path == "/jobs": return self._send(201, market.post_job(data["title"], data.get("description",""), data["budget"], data["client_id"], data.get("payment_mode","escrow")))
         if self.path.startswith("/jobs/"):
             parts = self.path.split("/"); job_id = int(parts[2]); action = parts[3]
             if action == "accept": return self._send(200, market.accept_job(job_id, data["worker_id"]))
