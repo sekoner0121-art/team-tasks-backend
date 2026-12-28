@@ -64,6 +64,14 @@ footer{border-top:1px solid var(--border);padding:26px 0;color:var(--muted);font
 .how{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
 .how .card{text-align:center}.how .num{font-size:30px;font-weight:800;color:var(--green)}
 .how p{color:var(--muted);margin:6px 0 0;font-size:14.5px}
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.cat{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px;cursor:pointer;text-align:left;color:var(--text);font-family:inherit}
+.cat:hover{border-color:var(--green)}
+.cat .ic{font-size:28px}.cat h3{margin:8px 0 6px;font-size:17px}
+.cat p{color:var(--muted);margin:0 0 10px;font-size:14px}
+.cat .price{color:var(--green);font-weight:800}
+.safe{margin-top:16px;background:var(--panel);border:1px solid var(--orange);border-radius:14px;padding:16px 18px;font-size:14.5px}
+.safe b{color:var(--orange)}
 </style>
 </head>
 <body>
@@ -77,7 +85,7 @@ footer{border-top:1px solid var(--border);padding:26px 0;color:var(--muted);font
 
 <div class="wrap">
   <div class="hero">
-    <h1>Pide una tarea. Alguien la hace.<br>Pagas al completar.</h1>
+    <h1>Pide un favor. Alguien lo hace.<br>Pagas al completar.</h1>
     <p>Como pedir un viaje, pero de tareas: publicas lo que necesitas, un trabajador lo acepta, ves el avance en vivo y el pago se libera solo cuando la tarea queda hecha.</p>
     <div class="fee">Comisión de plataforma: 10% · el trabajador recibe el 90%</div>
   </div>
@@ -123,6 +131,27 @@ footer{border-top:1px solid var(--border);padding:26px 0;color:var(--muted);font
         <div id="jobs"></div>
       </div>
     </div>
+  </section>
+
+  <section>
+    <h2>¿Qué favor necesitas? De todo, sin límite</h2>
+    <p style="color:var(--muted);margin:-6px 0 18px">Toca una categoría y se llena tu publicación. Precios guía en Aguascalientes, tú pones el presupuesto final.</p>
+    <div class="cats">
+      <button class="cat" onclick="pickCategory('Entregar / recoger paquete o documento',60)"><div class="ic">📦</div><h3>Entregas y recolecciones</h3><p>Paquetes, documentos, llaves, compras de bazar, entregas de tu negocio.</p><span class="price">desde $50 según distancia</span></button>
+      <button class="cat" onclick="pickCategory('Mandado de súper o farmacia',80)"><div class="ic">🛒</div><h3>Mandado de súper / farmacia</h3><p>Tu lista cerrada, foto del ticket y entrega en tu puerta.</p><span class="price">$80 la primera hora</span></button>
+      <button class="cat" onclick="pickCategory('Despensa en Sam\'s con membresía del anfitrión',150)"><div class="ic">🏪</div><h3>Despensa en Sam's</h3><p>¿No tienes membresía? El anfitrión compra tu despensa con la suya. Tú pagas productos + servicio por la plataforma, con pago retenido hasta entregar. Nunca se comparte ninguna tarjeta.</p><span class="price">$150 el servicio + tus productos</span></button>
+      <button class="cat" onclick="pickCategory('Hacer fila / apartar turno',80)"><div class="ic">🧍</div><h3>Filas y turnos</h3><p>Clínica, banco, ventanilla, boletos. Llegas cuando ya casi te toca.</p><span class="price">$80 por hora</span></button>
+      <button class="cat" onclick="pickCategory('Pago o trámite sin mi presencia',120)"><div class="ic">🧾</div><h3>Pagos y trámites</h3><p>Pagos en ventanilla y trámites que no exigen al titular, con comprobante en foto.</p><span class="price">$120 fijo + el monto</span></button>
+      <button class="cat" onclick="pickCategory('Ayuda por horas',120)"><div class="ic">💪</div><h3>Ayuda por horas</h3><p>Mover, cargar, ordenar, ayudar en mudanza o en tu negocio.</p><span class="price">$120 por hora</span></button>
+      <button class="cat" onclick="pickCategory('Compañía y acompañamiento',100)"><div class="ic">🤝</div><h3>Compañía</h3><p>Platicar, acompañarte a una cita, al mandado, a caminar o a un evento. Compañía respetuosa y segura, en lugares públicos o acordados.</p><span class="price">$100 por hora</span></button>
+      <button class="cat" onclick="pickCategory('Cuidado / paseo de mascota',80)"><div class="ic">🐶</div><h3>Mascotas</h3><p>Paseo, baño, llevar al veterinario, cuidar en tu casa.</p><span class="price">$80 por hora</span></button>
+      <button class="cat" onclick="pickCategory('Limpieza',150)"><div class="ic">🧹</div><h3>Limpieza</h3><p>Casa, patio, local, coche, limpieza profunda o exprés.</p><span class="price">desde $150</span></button>
+      <button class="cat" onclick="pickCategory('Reparación menor',200)"><div class="ic">🔧</div><h3>Reparaciones menores</h3><p>Plomería sencilla, electricidad básica, armar muebles, colgar, pintar.</p><span class="price">desde $200</span></button>
+      <button class="cat" onclick="pickCategory('Ayuda con tecnología',100)"><div class="ic">📱</div><h3>Tecnología</h3><p>Configurar celular, compu, impresora, redes, cuentas y apps.</p><span class="price">$100 por hora</span></button>
+      <button class="cat" onclick="pickCategory('Ayuda en evento',150)"><div class="ic">🎉</div><h3>Eventos</h3><p>Mesero, ayudante, montar, desmontar, repartir, cuidar puerta.</p><span class="price">$150 por hora</span></button>
+      <button class="cat" onclick="pickCategory('Otro favor',100)"><div class="ic">✨</div><h3>Otro favor</h3><p>Lo que sea legal y seguro que necesites. Descríbelo y alguien lo hace.</p><span class="price">tú pones el precio</span></button>
+    </div>
+    <div class="safe"><b>🔒 Confianza sin riesgos:</b> en Favores nunca se prestan tarjetas de crédito ni de tienda, ni se comparten datos bancarios. La forma segura: el anfitrión compra por ti (por ejemplo tu despensa en Sam's con su membresía) y tú pagas por la plataforma, con el dinero retenido hasta que recibes tu favor. Foto de evidencia al recoger y al entregar.</div>
   </section>
 
   <section>
@@ -282,6 +311,13 @@ window.rateJob = async (id, stars) => {
   j.status = "rated"; j.stars = stars;
   toast("⭐ Calificado con " + stars + " estrellas");
   render();
+};
+window.pickCategory = (title, price) => {
+  $("jtitle").value = title;
+  $("jbudget").value = price;
+  feeText();
+  $("jtitle").scrollIntoView({ behavior: "smooth", block: "center" });
+  toast("Categoría lista: " + title + " · ajusta detalles y presupuesto");
 };
 $("jbudget").addEventListener("input", feeText);
 (async function init() {
