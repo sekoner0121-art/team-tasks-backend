@@ -1,6 +1,8 @@
 import json, os
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from .store import Store
+from .marketplace import Marketplace
+market = Marketplace(os.environ.get("MARKET_DB", ":memory:"))
 store = Store(os.environ.get("DB_PATH", "team_tasks.db"))
 TOKEN = os.environ.get("API_TOKEN", "")
 class Handler(BaseHTTPRequestHandler):
@@ -14,12 +16,22 @@ class Handler(BaseHTTPRequestHandler):
         if not self._auth(): return self._send(401, {"error": "unauthorized"})
         if self.path == "/tasks": return self._send(200, store.list_tasks())
         if self.path == "/milestones": return self._send(200, store.list_milestones())
+        if self.path == "/jobs": return self._send(200, market.list_jobs())
+        if self.path.startswith("/wallet/"): return self._send(200, market.wallet(int(self.path.split("/")[2])))
         return self._send(404, {"error": "not found"})
     def do_POST(self):
         if not self._auth(): return self._send(401, {"error": "unauthorized"})
         data = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
         if self.path == "/tasks": return self._send(201, store.add_task(data["title"], data["assignee"]))
         if self.path == "/milestones": return self._send(201, store.add_milestone(data["kind"], data["title"], data["due"]))
+        if self.path == "/users": return self._send(201, market.add_user(data["name"], data["role"]))
+        if self.path == "/jobs": return self._send(201, market.post_job(data["title"], data.get("description",""), data["budget"], data["client_id"]))
+        if self.path.startswith("/jobs/"):
+            parts = self.path.split("/"); job_id = int(parts[2]); action = parts[3]
+            if action == "accept": return self._send(200, market.accept_job(job_id, data["worker_id"]))
+            if action == "progress": return self._send(200, market.set_progress(job_id, data["progress"]))
+            if action == "complete": return self._send(200, market.complete_job(job_id))
+            if action == "rate": return self._send(200, market.rate(data["user_id"], data["stars"]))
         if self.path.startswith("/tasks/") and self.path.endswith("/progress"):
             task = store.update_progress(int(self.path.split("/")[2]), data["progress"])
             return self._send(200 if task else 404, task or {"error": "not found"})
