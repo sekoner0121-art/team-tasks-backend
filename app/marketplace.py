@@ -52,11 +52,11 @@ class Marketplace:
         return self._one("SELECT id,name,role,balance,rating,ratings FROM users WHERE id=?", (user_id,))
 
 def trust_score(user, completed_jobs=0, verified=False):
-    """0-100 reliability: rating 50, completed jobs 30, verified identity 20."""
-    rating_part = (user.get("rating", 0) / 5) * 50 if user.get("ratings") else 25
-    jobs_part = min(completed_jobs, 20) / 20 * 30
+    """0-100 reliability: rating 40, completed jobs 40, verified identity 20."""
+    rating_part = (user.get("rating", 0) / 5) * 40 if user.get("ratings") else 0
+    jobs_part = min(completed_jobs, 20) / 20 * 40
     verified_part = 20 if verified else 0
     score = round(rating_part + jobs_part + verified_part)
-    level = "Alta" if score >= 80 else "Media" if score >= 55 else "Nueva"
-    suggested = "cod" if score >= 80 else "escrow" if score >= 55 else "advance"
+    level = "Alta" if score >= 70 else "Media" if score >= 40 else "Nueva"
+    suggested = "cod" if score >= 70 else "escrow" if score >= 40 else "advance"
     return {"score": score, "level": level, "suggested_payment_mode": suggested}
