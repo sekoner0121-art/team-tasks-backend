@@ -1,19 +1,32 @@
 # Team Tasks Backend
 
-Backend for remote team task tracking.
+Backend for remote team task tracking: assigned tasks, progress percentages, contract and payment milestones.
 
 ## Features
+- Tasks per team member with progress 0–100 and automatic status
+- Contract and payment milestones with due dates
+- REST API, JSON, optional bearer-token authentication
+- SQLite storage, zero external dependencies (Python standard library)
+- Unit tests included
 
-- Assigned tasks per team member
-- Progress percentages per task
-- Contract status and signing milestones
-- Payment milestones and due dates
-- Work backup / deliverables log
+## Run
+```bash
+API_TOKEN=change-me PORT=8000 python3 -m app.server
+```
 
-## Status
+## API
+- `GET /health`
+- `GET /tasks` · `POST /tasks` `{"title":"...","assignee":"..."}`
+- `POST /tasks/{id}/progress` `{"progress":70}`
+- `GET /milestones` · `POST /milestones` `{"kind":"payment","title":"...","due":"2026-12-28"}`
 
-In development. API design: REST, JSON, token authentication.
+## Tests
+```bash
+python3 -m unittest discover -s tests
+```
+
+## Security
+Never commit tokens or personal data. Set `API_TOKEN` in the environment. See SECURITY.md.
 
 ## Author
-
 Hugo Sánchez — remote freelance, Aguascalientes, Mexico. Contact through GitHub only.
