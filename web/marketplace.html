@@ -72,6 +72,17 @@ footer{border-top:1px solid var(--border);padding:26px 0;color:var(--muted);font
 .cat .price{color:var(--green);font-weight:800}
 .safe{margin-top:16px;background:var(--panel);border:1px solid var(--orange);border-radius:14px;padding:16px 18px;font-size:14.5px}
 .safe b{color:var(--orange)}
+.payopts{display:grid;gap:9px;margin-top:6px}
+.payopt{display:flex;gap:10px;align-items:flex-start;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:11px 12px;cursor:pointer;margin:0;color:var(--text)}
+.payopt:hover{border-color:var(--blue)}
+.payopt input{width:auto;margin-top:4px;accent-color:#238636}
+.payopt b{display:block;font-size:14.5px}.payopt small{display:block;color:var(--muted);font-size:13px;line-height:1.4}
+.payopt:has(input:checked){border-color:var(--green);box-shadow:0 0 0 1px var(--green) inset}
+.paynote{margin-top:10px;border-left:3px solid var(--orange);padding:8px 11px;background:rgba(255,166,87,.08);color:var(--muted);font-size:13.5px;border-radius:0 8px 8px 0}
+.pill.pay-cod{color:var(--blue);border-color:var(--blue)}
+.pill.pay-advance{color:var(--orange);border-color:var(--orange)}
+.pill.pay-escrow{color:var(--green);border-color:var(--green)}
+.payline{margin-top:8px;font-size:13px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -121,6 +132,13 @@ footer{border-top:1px solid var(--border);padding:26px 0;color:var(--muted);font
           <textarea id="jdesc" placeholder="Describe la tarea, qué entregas esperas y para cuándo."></textarea>
           <label for="jbudget">Presupuesto (MXN)</label>
           <input id="jbudget" type="number" min="10" step="10" value="300">
+          <label>Forma de pago</label>
+          <div class="payopts" role="radiogroup" aria-label="Forma de pago">
+            <label class="payopt"><input type="radio" name="jpay" value="cod"><span><b>💵 Pago contra entrega</b><small>Para favores simples y seguros. Pagas en efectivo o transferencia cuando recibes el favor.</small></span></label>
+            <label class="payopt"><input type="radio" name="jpay" value="advance"><span><b>🧾 Anticipo</b><small>Cuando hay que comprar productos o apartar algo antes, por ejemplo tu despensa en Sam's o un mandado.</small></span></label>
+            <label class="payopt"><input type="radio" name="jpay" value="escrow" checked><span><b>🔒 Pago retenido (recomendado)</b><small>Tu dinero queda retenido por la plataforma y se libera solo al completar el favor.</small></span></label>
+          </div>
+          <div class="paynote" id="paynote"></div>
           <div class="feebox" id="feebox"></div>
           <button class="full" id="btn-publish">Publicar tarea</button>
         </div>
@@ -157,21 +175,21 @@ footer{border-top:1px solid var(--border);padding:26px 0;color:var(--muted);font
   <section>
     <h2>¿Cómo funciona?</h2>
     <div class="how">
-      <div class="card"><div class="num">1</div><p><b>Publicas</b> tu tarea con presupuesto. El dinero queda retenido, no se cobra todavía.</p></div>
+      <div class="card"><div class="num">1</div><p><b>Publicas</b> tu tarea y eliges cómo pagar: contra entrega, anticipo si hay que comprar algo, o pago retenido (recomendado).</p></div>
       <div class="card"><div class="num">2</div><p><b>Un trabajador acepta</b> y mueve el avance. Tú ves el porcentaje en vivo.</p></div>
-      <div class="card"><div class="num">3</div><p><b>Al completar</b>, el pago se libera: 90% al trabajador, 10% comisión de plataforma.</p></div>
+      <div class="card"><div class="num">3</div><p><b>Al completar</b>, se paga según lo acordado: contra entrega, anticipo ya aplicado o liberación del retenido. 90% al trabajador, 10% comisión.</p></div>
       <div class="card"><div class="num">4</div><p><b>Calificas</b> con estrellas y el saldo cae en la cartera del trabajador.</p></div>
     </div>
   </section>
 </div>
 
-<footer>Favores · MVP de marketplace de tareas · Pago retenido hasta completar · Comisión 10%</footer>
+<footer>Favores · MVP de marketplace de tareas · Contra entrega, anticipo o pago retenido · Comisión 10%</footer>
 <div class="toast" id="toast"></div>
 
 <script>
 "use strict";
 /* API esperada (backend):
-   POST /users {name,role} · GET /jobs · POST /jobs {title,description,budget,client_id}
+   POST /users {name,role} · GET /jobs · POST /jobs {title,description,budget,client_id,payment_mode:'cod'|'advance'|'escrow'}
    POST /jobs/{id}/accept {worker_id} · POST /jobs/{id}/progress {progress}
    POST /jobs/{id}/complete · POST /jobs/{id}/rate {stars} · GET /wallet/{user_id}
    Si la API no responde, todo funciona en modo demo local. */
@@ -182,14 +200,22 @@ let me = { id: 1, name: "Cliente Demo", role: "client" };
 let balance = 0;
 let nextId = 100;
 let jobs = [
-  { id: 1, title: "Diseñar imagen para redes sociales", description: "Una imagen promocional cuadrada con texto y colores de la marca. Entregar PNG.", budget: 300, client: "Cliente A", worker: null, progress: 0, status: "open", stars: 0 },
-  { id: 2, title: "Capturar 50 registros en hoja de cálculo", description: "Pasar datos de una lista a Excel, sin duplicados, entregar archivo limpio.", budget: 250, client: "Cliente B", worker: null, progress: 0, status: "open", stars: 0 },
-  { id: 3, title: "Editar video corto de 30 segundos", description: "Cortar, subtítulos y música libre de derechos. Formato vertical.", budget: 500, client: "Cliente C", worker: "Trabajador Demo", progress: 60, status: "in_progress", stars: 0 }
+  { id: 1, title: "Diseñar imagen para redes sociales", description: "Una imagen promocional cuadrada con texto y colores de la marca. Entregar PNG.", budget: 300, client: "Cliente A", worker: null, progress: 0, status: "open", stars: 0, payment_mode: "escrow" },
+  { id: 2, title: "Capturar 50 registros en hoja de cálculo", description: "Pasar datos de una lista a Excel, sin duplicados, entregar archivo limpio.", budget: 250, client: "Cliente B", worker: null, progress: 0, status: "open", stars: 0, payment_mode: "cod" },
+  { id: 3, title: "Editar video corto de 30 segundos", description: "Cortar, subtítulos y música libre de derechos. Formato vertical.", budget: 500, client: "Cliente C", worker: "Trabajador Demo", progress: 60, status: "in_progress", stars: 0, payment_mode: "advance" }
 ];
 const $ = id => document.getElementById(id);
 const money = n => "$" + Number(n).toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const net = b => b * (1 - COMMISSION);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const PAYMENT_MODES = {
+  cod: { label: "💵 Pago contra entrega", short: "contra entrega", note: "Seguridad: ideal para favores simples. Revisa el favor antes de pagar y pide foto de evidencia." },
+  advance: { label: "🧾 Anticipo", short: "con anticipo", note: "Seguridad: anticipa solo lo necesario para comprar o apartar, pide foto del ticket y nunca compartas datos de tu tarjeta." },
+  escrow: { label: "🔒 Pago retenido", short: "pago retenido", note: "Seguridad: es la opción recomendada. El dinero se libera solo cuando el favor queda completado." }
+};
+const payMode = j => PAYMENT_MODES[j.payment_mode] ? j.payment_mode : "escrow";
+const selectedPayMode = () => (document.querySelector('input[name="jpay"]:checked') || {}).value || "escrow";
+function updatePayNote() { $("paynote").textContent = PAYMENT_MODES[selectedPayMode()].note; }
 
 async function api(path, opts) {
   const r = await fetch(API + path, Object.assign({ headers: { "Content-Type": "application/json" } }, opts || {}));
@@ -236,20 +262,22 @@ function render() {
     } else if (j.status === "in_progress") {
       actions = "<div class='bar'><i style='width:" + j.progress + "%'></i></div>" +
         "<div class='row'><span class='meta'>Avance: <b id='pv-" + j.id + "'>" + j.progress + "%</b></span><span class='spacer'></span>" +
-        "<button onclick='completeJob(" + j.id + ")' " + (j.progress < 100 ? "disabled" : "") + ">✅ Completar y liberar pago</button></div>" +
+         "<button onclick='completeJob(" + j.id + ")' " + (j.progress < 100 ? "disabled" : "") + ">✅ " + (payMode(j) === "cod" ? "Completar y cobrar contra entrega" : payMode(j) === "advance" ? "Completar favor (anticipo aplicado)" : "Completar y liberar pago") + "</button></div>" +
         "<input type='range' min='0' max='100' step='5' value='" + j.progress + "' oninput='setProgress(" + j.id + ", this.value)'>";
     } else if (j.status === "completed") {
-      actions = "<div class='row'><span class='meta'>Pago liberado: <b>" + money(net(j.budget)) + "</b> al trabajador · comisión " + money(j.budget * COMMISSION) + "</span></div>" +
+      actions = "<div class='row'><span class='meta'>Pago " + PAYMENT_MODES[payMode(j)].short + ": <b>" + money(net(j.budget)) + "</b> al trabajador · comisión " + money(j.budget * COMMISSION) + "</span></div>" +
         "<div class='row'><span class='meta'>Califica al trabajador:</span><span class='stars'>" +
         [1, 2, 3, 4, 5].map(s => "<button onclick='rateJob(" + j.id + "," + s + ")' aria-label='" + s + " estrellas'>★</button>").join("") + "</span></div>";
     } else if (j.status === "rated") {
       actions = "<div class='row'><span class='stars'>" +
         [1, 2, 3, 4, 5].map(s => "<button class='" + (s <= j.stars ? "on" : "") + "' disabled>★</button>").join("") +
-        "</span><span class='meta'>" + j.stars + "/5 · pago liberado " + money(net(j.budget)) + "</span></div>";
+        "</span><span class='meta'>" + j.stars + "/5 · pago " + PAYMENT_MODES[payMode(j)].short + " " + money(net(j.budget)) + "</span></div>";
     }
     return "<article class='job'><div class='top'><div><h4>" + esc(j.title) + "</h4>" +
       "<p class='desc'>" + esc(j.description || "") + "</p>" +
-      "<div class='meta'>Cliente: " + esc(j.client || "—") + (j.worker ? " · Trabajador: " + esc(j.worker) : "") + "</div></div>" +
+      "<div class='meta'>Cliente: " + esc(j.client || "—") + (j.worker ? " · Trabajador: " + esc(j.worker) : "") + "</div>" +
+      "<div class='payline'><span class='pill pay-" + payMode(j) + "'>" + PAYMENT_MODES[payMode(j)].label + "</span></div>" +
+      "<div class='payline'>" + PAYMENT_MODES[payMode(j)].note + "</div></div>" +
       "<div class='budget'><div class='amt'>" + money(j.budget) + "</div><div class='net'>trabajador recibe " + money(net(j.budget)) + "</div>" +
       "<div style='margin-top:6px'>" + statusPill(j) + "</div></div></div>" + actions + "</article>";
   }).join("");
@@ -272,12 +300,12 @@ $("btn-publish").onclick = async () => {
   const budget = Number($("jbudget").value) || 0;
   if (!title) { toast("Escribe qué tarea necesitas"); return; }
   if (budget < 10) { toast("El presupuesto mínimo es $10"); return; }
-  const payload = { title: title, description: $("jdesc").value.trim(), budget: budget, client_id: me.id };
+  const payload = { title: title, description: $("jdesc").value.trim(), budget: budget, client_id: me.id, payment_mode: selectedPayMode() };
   const created = await tryApi("/jobs", { method: "POST", body: JSON.stringify(payload) });
-  jobs.unshift(created && created.id ? Object.assign({ client: me.name, worker: null, progress: 0, status: "open", stars: 0 }, created)
-    : { id: ++nextId, title: title, description: payload.description, budget: budget, client: me.name, worker: null, progress: 0, status: "open", stars: 0 });
+  jobs.unshift(created && created.id ? Object.assign({ client: me.name, worker: null, progress: 0, status: "open", stars: 0 }, created, { payment_mode: created.payment_mode || payload.payment_mode })
+    : { id: ++nextId, title: title, description: payload.description, budget: budget, client: me.name, worker: null, progress: 0, status: "open", stars: 0, payment_mode: payload.payment_mode });
   $("jtitle").value = ""; $("jdesc").value = "";
-  toast("📝 Tarea publicada · pago retenido hasta completar");
+  toast("📝 Tarea publicada · " + PAYMENT_MODES[payload.payment_mode].label);
   render();
 };
 window.acceptJob = async id => {
@@ -302,7 +330,7 @@ window.completeJob = async id => {
   const j = jobs.find(x => x.id === id);
   j.status = "completed"; j.progress = 100;
   balance += net(j.budget);
-  toast("✅ Pago liberado: " + money(net(j.budget)) + " (comisión 10%: " + money(j.budget * COMMISSION) + ")");
+  toast("✅ Pago " + PAYMENT_MODES[payMode(j)].short + ": " + money(net(j.budget)) + " (comisión 10%: " + money(j.budget * COMMISSION) + ")");
   refreshWallet();
 };
 window.rateJob = async (id, stars) => {
@@ -315,13 +343,18 @@ window.rateJob = async (id, stars) => {
 window.pickCategory = (title, price) => {
   $("jtitle").value = title;
   $("jbudget").value = price;
+  const t = title.toLowerCase();
+  const mode = /sam|mandado|pago o trámite/.test(t) ? "advance" : /entregar|fila|compañía|mascota/.test(t) ? "cod" : "escrow";
+  document.querySelectorAll('input[name="jpay"]').forEach(r => { r.checked = r.value === mode; });
+  updatePayNote();
   feeText();
   $("jtitle").scrollIntoView({ behavior: "smooth", block: "center" });
   toast("Categoría lista: " + title + " · ajusta detalles y presupuesto");
 };
 $("jbudget").addEventListener("input", feeText);
+document.querySelectorAll('input[name="jpay"]').forEach(r => r.addEventListener("change", updatePayNote));
 (async function init() {
-  feeText(); render();
+  feeText(); updatePayNote(); render();
   try {
     const data = await api("/jobs");
     if (Array.isArray(data)) { setMode(true); if (data.length) jobs = data; render(); refreshWallet(); }
