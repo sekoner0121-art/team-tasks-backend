@@ -213,7 +213,7 @@ button.danger{background:#da3633}button.danger:hover{background:#f85149}
 
   <section id="traslado">
     <h2>🚕 Traslado de imprevisto</h2>
-    <p style="color:var(--muted);margin:-6px 0 18px">¿Te dejó el camión, saliste tarde o necesitas moverte ya? Pide <b>moto o carro</b> y sigue el viaje en tiempo real. Antes de subir verás quién viene, en qué vehículo y con qué placas.</p>
+    <p style="color:var(--muted);margin:-6px 0 18px">¿Te dejó el camión, saliste tarde o necesitas moverte ya? Pide <b>moto o carro</b> y sigue el viaje en tiempo real. Antes de subir verás solo lo mínimo para identificarlo: nombre, vehículo, confiabilidad y viajes. Sus datos clave quedan <b>sellados</b> y solo se revelan si reportas un incumplimiento y Favores lo verifica.</p>
     <div class="ridegrid">
       <div class="card">
         <h3>📍 Pedir traslado ahora</h3>
@@ -237,7 +237,7 @@ button.danger{background:#da3633}button.danger:hover{background:#f85149}
           <span class="pill open" id="ride-status">sin viaje activo</span>
         </div>
         <div id="ride-driver" style="margin-top:16px">
-          <div class="empty">Cuando un conductor acepte, aquí aparecerá su tarjeta antifraude para que verifiques nombre, vehículo y placas <b>antes de subir</b>.</div>
+          <div class="empty">Cuando un conductor acepte, aquí verás solo lo mínimo para identificarlo <b>antes de subir</b>: nombre, vehículo, confiabilidad y viajes. Sus datos clave quedan sellados.</div>
         </div>
         <div class="ridemap" aria-label="Mapa simulado del traslado">
           <div class="route"><div class="routefill" id="ride-route-fill"></div></div>
@@ -253,14 +253,16 @@ button.danger{background:#da3633}button.danger:hover{background:#f85149}
           <button class="ghost" id="btn-ride-share" disabled>🔗 Compartir viaje</button>
           <button class="danger" id="btn-ride-emergency">🆘 Emergencia</button>
           <button class="ghost" id="btn-ride-cancel" disabled>Cancelar</button>
+          <button class="ghost" id="btn-ride-report" disabled>⚠️ Reportar que no se cumplió</button>
         </div>
+        <div id="ride-report" style="margin-top:14px"></div>
         <div class="emergency" id="ride-emergency">
           <b>🆘 Panel de emergencia (visual en esta demo)</b>
-          <p style="margin:7px 0">Si estás en peligro real, llama al <a href="tel:911"><b>911</b></a>, comparte tu viaje con alguien de confianza y no subas si el conductor o las placas no coinciden.</p>
+          <p style="margin:7px 0">Si estás en peligro real, llama al <a href="tel:911"><b>911</b></a>, comparte tu viaje con alguien de confianza y no subas si el conductor o el vehículo no coinciden con la tarjeta.</p>
         </div>
       </div>
     </div>
-    <div class="safe"><b>🛡️ Antifraude antes de subir:</b> compara la foto o iniciales, el vehículo y las placas de la tarjeta con los que llegaron. Si algo no coincide, no subas y cancela. Favores muestra datos clave del conductor para identificarlo, pero nunca expone su número de INE, teléfono ni dirección.</div>
+    <div class="safe"><b>🔒 Datos sellados, antifraude justo:</b> antes del viaje solo ves lo mínimo para identificar al conductor (nombre, vehículo, confiabilidad, viajes, verificado). Sus datos clave —placas completas y datos de identificación registrados— <b>no se muestran de entrada</b>. Si reportas que no se cumplió, Favores verifica la evidencia primero y solo si el incumplimiento se confirma se revelan esos datos a ti, el cliente afectado. Mientras se revisa, los datos siguen sellados.</div>
   </section>
 
   <section id="confiabilidad">
@@ -505,10 +507,10 @@ window.pickCategory = (title, price) => {
 $("jbudget").addEventListener("input", feeText);
 document.querySelectorAll('input[name="jpay"]').forEach(r => r.addEventListener("change", updatePayNote));
 
-/* Traslado de imprevisto: demo con seguimiento simulado y tarjeta antifraude del conductor. */
+/* Traslado de imprevisto: seguimiento simulado; datos clave del conductor sellados hasta verificar un reporte. */
 const RIDE_DRIVERS = {
-  moto: { name: "Conductor Demo", initials: "CD", vehicle: "Moto demo 150 cc · color gris", plate: "DEMO-M1", trips: 128, rating: 4.9, trust: 94, icon: "🏍️", price: 65 },
-  carro: { name: "Conductora Demo", initials: "CD", vehicle: "Carro demo sedán · color blanco", plate: "DEMO-C1", trips: 214, rating: 4.9, trust: 96, icon: "🚗", price: 110 }
+  moto: { name: "Conductor Demo", initials: "CD", vehicle: "Moto demo 150 cc · color gris", plate: "DEMO-M1", sealedId: "FAV-COND-DEMO-M1", trips: 128, rating: 4.9, trust: 94, icon: "🏍️", price: 65 },
+  carro: { name: "Conductora Demo", initials: "CD", vehicle: "Carro demo sedán · color blanco", plate: "DEMO-C1", sealedId: "FAV-COND-DEMO-C1", trips: 214, rating: 4.9, trust: 96, icon: "🚗", price: 110 }
 };
 const RIDE_STATES = [
   ["requested", "📨 Solicitado"], ["accepted", "✅ Aceptado"], ["to_pickup", "🛣️ En camino"],
@@ -541,20 +543,21 @@ function renderRide() {
   $("btn-ride-board").disabled = status !== "arrived";
   $("btn-ride-share").disabled = !ride || status === "requested";
   $("btn-ride-cancel").disabled = !ride || status === "completed";
+  $("btn-ride-report").disabled = !ride || !ride.driverShown;
+  renderRideReport();
   $("btn-ride-request").disabled = !!ride && status !== "completed";
   if (ride && ride.driverShown) {
     const d = RIDE_DRIVERS[ride.vehicle];
     $("ride-driver").innerHTML = "<div class='driver'><div class='avatar' aria-label='Foto o iniciales del conductor'>" + d.initials + "</div><div>" +
       "<h3>" + d.icon + " " + esc(d.name) + "</h3>" +
       "<div><b>Vehículo:</b> " + esc(d.vehicle) + "</div>" +
-      "<div><b>Placas:</b> <span class='plate'>" + esc(d.plate) + "</span></div>" +
       "<div class='trustline'>" + trustBadge(trustData({ score: d.trust, rating: d.rating, ratings: d.trips, completed: d.trips, verified: true })) + "</div>" +
       "<div class='meta'>⭐ " + d.rating.toFixed(1) + " · " + d.trips + " viajes completados</div>" +
       "<div class='verifyline'>✅ Identidad verificada por Favores</div>" +
-      "<div class='privacyline'>Datos clave para identificarlo si hay fraude. Por seguridad no se muestran INE, teléfono ni dirección.</div>" +
+      "<div class='privacyline'>🔒 Datos clave sellados: placas completas e identificación registrada no se muestran de entrada. Solo se revelan al cliente afectado si reporta un incumplimiento y Favores lo verifica.</div>" +
       "</div></div>";
   } else if (!ride) {
-    $("ride-driver").innerHTML = "<div class='empty'>Cuando un conductor acepte, aquí aparecerá su tarjeta antifraude para que verifiques nombre, vehículo y placas <b>antes de subir</b>.</div>";
+    $("ride-driver").innerHTML = "<div class='empty'>Cuando un conductor acepte, aquí verás solo lo mínimo para identificarlo <b>antes de subir</b>: nombre, vehículo, confiabilidad y viajes. Sus datos clave quedan sellados.</div>";
   }
 }
 function stopRideTimer() { if (rideTimer) { clearInterval(rideTimer); rideTimer = null; } }
@@ -568,7 +571,7 @@ function moveRideToPickup() {
     ride.eta = ride.progress >= 45 ? "ya llegó" : "llega en " + Math.max(1, Math.ceil((45 - ride.progress) / 9)) + " min";
     if (ride.progress >= 45) {
       ride.status = "arrived"; ride.location = "Ubicación simulada: el conductor está en tu punto de origen";
-      stopRideTimer(); toast("📍 Tu conductor llegó · verifica vehículo y placas antes de subir");
+      stopRideTimer(); toast("📍 Tu conductor llegó · verifica nombre y vehículo antes de subir");
     }
     renderRide();
   }, 650);
@@ -577,14 +580,14 @@ function requestRide() {
   const origin = $("ride-origin").value.trim(), destination = $("ride-destination").value.trim();
   if (!origin || !destination) { toast("Escribe origen y destino para pedir tu traslado"); return; }
   stopRideTimer();
-  ride = { vehicle: rideVehicle(), origin: origin, destination: destination, status: "requested", progress: 0, driverShown: false,
+  ride = { vehicle: rideVehicle(), origin: origin, destination: destination, status: "requested", progress: 0, driverShown: false, report: { state: "none", reason: "", detail: "" },
     location: "Ubicación simulada: buscando conductor cercano…", eta: "buscando…" };
   $("ride-driver").innerHTML = "<div class='empty'>📨 Solicitud enviada. Buscando un conductor verificado cerca de <b>" + esc(origin) + "</b>…</div>";
   renderRide(); toast("⚡ Traslado solicitado");
   setTimeout(() => {
     if (!ride || ride.status !== "requested") return;
     ride.status = "accepted"; ride.driverShown = true; ride.location = "Ubicación simulada: conductor asignado, preparándose para salir"; ride.eta = "llega en 5 min";
-    renderRide(); toast("✅ Conductor aceptó · revisa su tarjeta antifraude");
+    renderRide(); toast("✅ Conductor aceptó · datos clave sellados hasta verificar un reporte");
     setTimeout(() => {
       if (!ride || ride.status !== "accepted") return;
       ride.status = "to_pickup"; ride.location = "Ubicación simulada: conductor a 1.8 km de tu origen"; ride.eta = "llega en 5 min";
@@ -613,12 +616,54 @@ function boardRide() {
 async function shareRide() {
   if (!ride) return;
   const d = RIDE_DRIVERS[ride.vehicle];
-  const text = "Estoy en un traslado Favores (demo): " + ride.origin + " → " + ride.destination + ". Conductor: " + d.name + ", " + d.vehicle + ", placas " + d.plate + ". Estado: " + $("ride-status").textContent + ".";
+  const text = "Estoy en un traslado Favores (demo): " + ride.origin + " → " + ride.destination + ". Conductor: " + d.name + ", " + d.vehicle + ", confiabilidad " + d.trust + "/100. Estado: " + $("ride-status").textContent + ".";
   try {
     if (navigator.share) { await navigator.share({ title: "Mi traslado en Favores", text: text }); toast("🔗 Viaje compartido"); }
     else if (navigator.clipboard) { await navigator.clipboard.writeText(text); toast("🔗 Datos del viaje copiados para compartir"); }
     else toast(text);
-  } catch (e) { if (e && e.name !== "AbortError") toast("No se pudo compartir; copia los datos del conductor de su tarjeta"); }
+  } catch (e) { if (e && e.name !== "AbortError") toast("No se pudo compartir el viaje"); }
+}
+
+function renderRideReport() {
+  const box = $("ride-report"); if (!box) return;
+  if (!ride || !ride.driverShown || !ride.report || ride.report.state === "none") { box.innerHTML = ""; return; }
+  const d = RIDE_DRIVERS[ride.vehicle], r = ride.report;
+  if (r.state === "form") {
+    box.innerHTML = "<div class='card' style='margin:0'><h3>⚠️ Reportar que no se cumplió</h3>" +
+      "<p class='meta'>Cuéntanos qué pasó y adjunta tu evidencia (foto, captura o descripción). <b>Favores verifica primero</b>; los datos clave del conductor siguen sellados mientras se revisa.</p>" +
+      "<label for='report-reason'>Motivo</label><select id='report-reason'>" +
+      "<option>No llegó / no se presentó</option><option>Vehículo o conductor distinto</option><option>Cobro distinto al acordado</option><option>Viaje no completado</option><option>Otro incumplimiento</option></select>" +
+      "<label for='report-detail'>Evidencia y detalle</label><textarea id='report-detail' rows='3' placeholder='Ej. Esperé 20 min, no llegó; tengo captura de la hora y del seguimiento.'></textarea>" +
+      "<button class='full' id='btn-report-send'>Enviar reporte para verificación</button></div>";
+    $("btn-report-send").onclick = sendRideReport;
+  } else if (r.state === "reviewing") {
+    box.innerHTML = "<div class='safe'><b>🔒 Reporte en verificación.</b> Motivo: " + esc(r.reason) + ". Favores está revisando tu evidencia y el registro del viaje. <b>Los datos clave del conductor siguen sellados hasta verificar</b> que sí hubo incumplimiento; no se revelan solo por reportar.</div>";
+  } else if (r.state === "verified") {
+    box.innerHTML = "<div class='safe'><b>✅ Incumplimiento verificado por Favores.</b> Solo para ti, el cliente afectado, se revelan los datos clave registrados del conductor:</div>" +
+      "<div class='card' style='margin-top:10px'><div><b>Nombre registrado:</b> " + esc(d.name) + "</div>" +
+      "<div><b>Vehículo registrado:</b> " + esc(d.vehicle) + "</div>" +
+      "<div><b>Placas completas:</b> <span class='plate'>" + esc(d.plate) + "</span></div>" +
+      "<div><b>ID de identificación registrado en Favores:</b> " + esc(d.sealedId) + " · identidad verificada</div>" +
+      "<p class='meta'>Úsalos solo para tu reclamación o denuncia. Si el reporte no se hubiera verificado, estos datos habrían permanecido sellados.</p></div>";
+  }
+}
+function openRideReport() {
+  if (!ride || !ride.driverShown) return;
+  if (ride.report.state === "none") ride.report.state = "form";
+  renderRideReport();
+  $("ride-report").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+function sendRideReport() {
+  if (!ride) return;
+  const detail = ($("report-detail").value || "").trim();
+  if (!detail) { toast("Describe la evidencia para que Favores pueda verificar"); return; }
+  ride.report = { state: "reviewing", reason: $("report-reason").value, detail: detail };
+  renderRideReport(); toast("🔒 Reporte enviado · datos sellados hasta verificar");
+  setTimeout(() => {
+    if (!ride || ride.report.state !== "reviewing") return;
+    ride.report.state = "verified"; /* Demo: en producción Favores verifica evidencia real antes de revelar. */
+    renderRideReport(); toast("✅ Incumplimiento verificado · datos clave revelados solo para ti");
+  }, 3500);
 }
 function cancelRide() {
   stopRideTimer(); ride = null; $("ride-emergency").classList.remove("show");
@@ -628,6 +673,7 @@ $("btn-ride-request").onclick = requestRide;
 $("btn-ride-board").onclick = boardRide;
 $("btn-ride-share").onclick = shareRide;
 $("btn-ride-cancel").onclick = cancelRide;
+$("btn-ride-report").onclick = openRideReport;
 $("btn-ride-emergency").onclick = () => {
   $("ride-emergency").classList.toggle("show");
   toast("🆘 Panel de emergencia abierto");
