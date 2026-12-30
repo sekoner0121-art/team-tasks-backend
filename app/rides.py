@@ -15,9 +15,10 @@ class Rides:
             c=self.db.execute("INSERT INTO drivers(name,vehicle_type,vehicle,plate,trust_score,trips,verified) VALUES(?,?,?,?,?,?,?)",
                 (name,vehicle_type,vehicle,plate,trust_score,trips,1 if verified else 0)); self.db.commit()
         return self.driver_card(c.lastrowid)
-    def driver_card(self,driver_id):
-        """Minimal card before ride. Key data stays sealed until a verified dispute."""
-        return self._one("SELECT id,name,vehicle_type,vehicle,plate,trust_score,trips,verified FROM drivers WHERE id=?",(driver_id,))
+    def driver_card(self,driver_id,include_sealed=False):
+        """Minimal card before ride. Key data (plate) stays sealed until a verified dispute."""
+        cols = "id,name,vehicle_type,vehicle,trust_score,trips,verified" + (",plate" if include_sealed else "")
+        return self._one(f"SELECT {cols} FROM drivers WHERE id=?",(driver_id,))
     def request_ride(self,rider_id,origin,destination,vehicle_type):
         if vehicle_type not in ("moto","carro"): vehicle_type="moto"
         with self.lock:
@@ -33,9 +34,12 @@ class Rides:
             self.db.execute("UPDATE rides SET lat=?,lng=?,status='in_progress' WHERE id=?",(lat,lng,ride_id)); self.db.commit()
         return self._one("SELECT * FROM rides WHERE id=?",(ride_id,))
     def complete_ride(self,ride_id):
-        ride=self._one("SELECT * FROM rides WHERE id=?",(ride_id,))
         with self.lock:
-            self.db.execute("UPDATE rides SET status='completed' WHERE id=?",(ride_id,))
+            cur=self.db.execute("UPDATE rides SET status='completed' WHERE id=? AND status IN ('accepted','in_progress')",(ride_id,))
+            if cur.rowcount != 1:
+                self.db.rollback()
+                return {"error": "ride not completable"}
+            ride=self._one("SELECT * FROM rides WHERE id=?",(ride_id,))
             if ride and ride["driver_id"]:
                 self.db.execute("UPDATE drivers SET trips=trips+1 WHERE id=?",(ride["driver_id"],))
             self.db.commit()
@@ -55,4 +59,4 @@ class Rides:
             return {"error": "no dispute on this ride"}
         if not verified_by_admin:
             return {"status": "under_review", "message": "Data stays sealed until Favores verifies"}
-        return {"status": "verified", "driver": self.driver_card(ride["driver_id"])}
+        return {"status": "verified", "driver": self.driver_card(ride["driver_id"], include_sealed=True)}
